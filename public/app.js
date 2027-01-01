@@ -16,7 +16,7 @@
   const MAX_FILE_TEXT = 20000;
   const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
   // Advertising.chat web embed (ana sayfa reklam alanı)
-  const ADCHAT_KEY = '';
+  const ADCHAT_KEY = 'smIMPTx96Kl4zSyqvRpQ';
   const ADCHAT_AD_UNIT = '';
   const ADCHAT_EMBED_SRC = 'https://adchat-embed.web.app/v0/adchat-embed.js';
 
