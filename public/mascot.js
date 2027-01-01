@@ -132,7 +132,8 @@
     facing += (facingTarget - facing) * Math.min(1, dt * 8);
 
     if (dogModel) {
-      const angle = Math.PI / 2 + (1 - (facing + 1) / 2) * Math.PI;
+      let angle = Math.PI / 2 + (1 - (facing + 1) / 2) * Math.PI;
+      if (moving && targetBone) angle += Math.PI;
       dogModel.rotation.y = angle;
       const box = new THREE.Box3().setFromObject(dogModel);
       dogModel.position.y -= box.min.y;
