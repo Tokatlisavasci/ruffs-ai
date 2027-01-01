@@ -719,7 +719,6 @@ button { cursor: pointer; }
   height: 56px;
   z-index: 90;
   pointer-events: none;
-  transition: left 0.75s linear, top 0.75s linear;
   filter: drop-shadow(0 4px 8px rgba(0,0,0,.35));
 }
 .mascot-dog svg { width: 100%; height: 100%; display: block; }
@@ -727,21 +726,29 @@ button { cursor: pointer; }
   transform-origin: 48px 40px;
   animation: tailWag 0.35s ease-in-out infinite alternate;
 }
+.mascot-dog.walking .tail { animation-duration: 0.18s; }
 .mascot-dog.flip svg { transform: scaleX(-1); }
+
+.mascot-dog.walking .leg1,
+.mascot-dog.walking .leg3 { animation: legA 0.28s ease-in-out infinite; }
+.mascot-dog.walking .leg2,
+.mascot-dog.walking .leg4 { animation: legB 0.28s ease-in-out infinite; }
+.mascot-dog.walking .dog-body { animation: dogBob 0.28s ease-in-out infinite; }
 
 .mascot-bone {
   position: fixed;
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 28px;
   z-index: 89;
   cursor: pointer;
-  animation: bonePop 0.25s ease, boneFloat 2.2s ease-in-out infinite 0.25s;
+  animation: bonePop 0.3s ease;
   filter: drop-shadow(0 3px 6px rgba(0,0,0,.3));
+  transition: opacity 0.25s, transform 0.25s;
 }
 .mascot-bone svg { width: 100%; height: 100%; display: block; }
-.mascot-bone:hover { transform: scale(1.15); }
-.mascot-bone.eaten { pointer-events: none; }
-.mascot-bone.gone { opacity: 0; transform: scale(0.4); transition: opacity 0.2s, transform 0.2s; }
+.mascot-bone:hover { transform: scale(1.1); }
+.mascot-bone.eaten { pointer-events: none; opacity: 0.6; }
+.mascot-bone.gone { opacity: 0; transform: scale(0.4); }
 
 .mascot-yum {
   position: fixed;
@@ -762,12 +769,20 @@ button { cursor: pointer; }
   from { transform: scale(0.2); opacity: 0; }
   to { transform: scale(1); opacity: 1; }
 }
-@keyframes boneFloat {
-  0%, 100% { margin-top: 0; }
-  50% { margin-top: -5px; }
-}
 @keyframes yumFloat {
   0% { opacity: 0; transform: translateY(0) scale(0.8); }
   20% { opacity: 1; transform: translateY(-6px) scale(1); }
   100% { opacity: 0; transform: translateY(-28px) scale(1); }
+}
+@keyframes legA {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+@keyframes legB {
+  0%, 100% { transform: translateY(-3px); }
+  50% { transform: translateY(0); }
+}
+@keyframes dogBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.5px); }
 }
