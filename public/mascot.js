@@ -3,12 +3,13 @@
 
   const DOG_W = 180;
   const DOG_H = 180;
-  const BONE_W = 44;
-  const BONE_H = 28;
+  const BONE_W = 72;
+  const BONE_H = 72;
   const MAX_BONES = 1;
   const WANDER_SPEED = 38;
   const RUN_SPEED = 85;
-  const MODEL_URL = 'https://cdn.3dassets.dev/assets/28137/v1/model.glb';
+  const DOG_MODEL_URL = '/models/dog.glb';
+  const BONE_MODEL_URL = '/models/bone.glb';
 
   const bones = [];
   let dogX = 24;
@@ -17,26 +18,11 @@
   let targetBone = null;
   let facing = 1;
   let facingTarget = 1;
-  let walkPhase = 0;
-  let walkStrength = 0;
 
-  let container, renderer, scene, camera, dogModel, THREE;
-  let mixer = null;
+  let container, renderer, scene, camera, dogModel, THREE, GLTFLoader, mixer, currentAction;
   let actions = {};
-  let currentAction = null;
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
-
-  function makeContainer() {
-    container = document.createElement('div');
-    container.className = 'mascot-dog3d';
-    container.style.width = DOG_W + 'px';
-    container.style.height = DOG_H + 'px';
-    container.style.left = dogX + 'px';
-    container.style.top = dogY + 'px';
-    document.body.appendChild(container);
-    return container;
-  }
 
   async function loadThree() {
     try {
@@ -50,91 +36,84 @@
     }
   }
 
-  const MODEL_URLS = [
-    '/models/dog.glb',
-  ];
+  function makeContainer(cls, w, h, x, y) {
+    const c = document.createElement('div');
+    c.className = cls;
+    c.style.width = w + 'px';
+    c.style.height = h + 'px';
+    c.style.left = x + 'px';
+    c.style.top = y + 'px';
+    document.body.appendChild(c);
+    return c;
+  }
 
-  async function initThree() {
-    const { THREE: T, GLTFLoader } = await loadThree();
-    THREE = T;
+  async function initDog() {
+    container = makeContainer('mascot-dog3d', DOG_W, DOG_H, dogX, dogY);
 
-    scene = new THREE.Scene();
-
-    camera = new THREE.PerspectiveCamera(35, DOG_W / DOG_H, 0.1, 100);
+    const T = THREE;
+    scene = new T.Scene();
+    camera = new T.PerspectiveCamera(35, DOG_W / DOG_H, 0.1, 100);
     camera.position.set(0, 0.75, 2.8);
     camera.lookAt(0, 0.35, 0);
 
-    const amb = new THREE.AmbientLight(0xffffff, 1.1);
+    const amb = new T.AmbientLight(0xffffff, 1.1);
     scene.add(amb);
-    const key = new THREE.DirectionalLight(0xffffff, 1.6);
+    const key = new T.DirectionalLight(0xffffff, 1.6);
     key.position.set(2, 4, 3);
     scene.add(key);
-    const fill = new THREE.DirectionalLight(0xffeedd, 0.7);
+    const fill = new T.DirectionalLight(0xffeedd, 0.7);
     fill.position.set(-3, 2, 2);
     scene.add(fill);
-    const rim = new THREE.DirectionalLight(0xffffff, 0.5);
+    const rim = new T.DirectionalLight(0xffffff, 0.5);
     rim.position.set(-2, 3, -2);
     scene.add(rim);
 
-    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+    renderer = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(DOG_W, DOG_H);
     renderer.setClearColor(0x000000, 0);
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.outputColorSpace = T.SRGBColorSpace;
     container.appendChild(renderer.domElement);
 
     const loader = new GLTFLoader();
-    let gltf = null;
-    let lastErr = null;
-    for (const url of MODEL_URLS) {
-      try {
-        const res = await fetch(url, { cache: 'no-store' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const buf = await res.arrayBuffer();
-        gltf = await new Promise((resolve, reject) => {
-          loader.parse(buf, '', resolve, reject);
-        });
-        break;
-      } catch (e) {
-        lastErr = e;
-      }
-    }
-    if (!gltf) throw (lastErr || new Error('no model'));
+    const res = await fetch(DOG_MODEL_URL, { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const buf = await res.arrayBuffer();
+    const gltf = await new Promise((resolve, reject) => {
+      loader.parse(buf, '', resolve, reject);
+    });
 
     dogModel = gltf.scene;
-
-    const box = new THREE.Box3().setFromObject(dogModel);
-    const size = new THREE.Vector3();
-    const center = new THREE.Vector3();
+    const box = new T.Box3().setFromObject(dogModel);
+    const size = new T.Vector3();
+    const center = new T.Vector3();
     box.getSize(size);
     box.getCenter(center);
-
     const maxDim = Math.max(size.x, size.y, size.z);
     const scale = 0.42 / maxDim;
     dogModel.scale.setScalar(scale);
-
-    box.setFromObject(dogModel);
-    box.getSize(size);
-    box.getCenter(center);
-    dogModel.position.x -= center.x;
-    dogModel.position.z -= center.z;
-    dogModel.position.y -= box.min.y;
-
-    dogModel.rotation.y = Math.PI / 2;
+    const box2 = new T.Box3().setFromObject(dogModel);
+    const center2 = new T.Vector3();
+    const size2 = new T.Vector3();
+    box2.getSize(size2);
+    box2.getCenter(center2);
+    dogModel.position.x -= center2.x;
+    dogModel.position.z -= center2.z;
+    dogModel.position.y -= box2.min.y;
+    dogModel.rotation.y = Math.PI * 1.5;
 
     scene.add(dogModel);
 
-    // Animasyonlar (Walk / Idle / Run)
-    mixer = new THREE.AnimationMixer(dogModel);
+    mixer = new T.AnimationMixer(dogModel);
     (gltf.animations || []).forEach((clip) => {
       actions[clip.name] = mixer.clipAction(clip);
     });
     const idle = actions['Idle'] || actions['Walk'] || Object.values(actions)[0];
     if (idle) { idle.play(); currentAction = idle; }
 
-    const shadowGeo = new THREE.CircleGeometry(0.3, 32);
-    const shadowMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.22 });
-    const shadow = new THREE.Mesh(shadowGeo, shadowMat);
+    const shadowGeo = new T.CircleGeometry(0.3, 32);
+    const shadowMat = new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.22 });
+    const shadow = new T.Mesh(shadowGeo, shadowMat);
     shadow.rotation.x = -Math.PI / 2;
     shadow.position.y = 0.001;
     scene.add(shadow);
@@ -150,16 +129,15 @@
     const dt = Math.min(0.05, lastT ? now - lastT : 0.016);
     lastT = now;
 
-    const targetFace = facingTarget;
-    facing += (targetFace - facing) * Math.min(1, dt * 8);
+    facing += (facingTarget - facing) * Math.min(1, dt * 8);
 
-    const targetStrength = moving ? 1 : 0;
-    walkStrength += (targetStrength - walkStrength) * Math.min(1, dt * 6);
-    if (walkStrength > 0.01) {
-      walkPhase += dt * (moving && targetBone ? 10 : 7);
+    if (dogModel) {
+      const angle = Math.PI * 1.5 + (1 - (facing + 1) / 2) * Math.PI;
+      dogModel.rotation.y = angle;
+      const box = new THREE.Box3().setFromObject(dogModel);
+      dogModel.position.y -= box.min.y;
     }
 
-    // Animasyon gecisi
     if (mixer) {
       let desired = 'Idle';
       if (moving) desired = targetBone ? 'Run' : 'Walk';
@@ -173,14 +151,125 @@
       mixer.update(dt);
     }
 
-    if (dogModel) {
-      const angle = Math.PI / 2 + (1 - (facing + 1) / 2) * Math.PI;
-      dogModel.rotation.y = angle;
-      const box = new THREE.Box3().setFromObject(dogModel);
-      dogModel.position.y -= box.min.y;
-    }
-
     renderer.render(scene, camera);
+  }
+
+  // ---------- 3D Kemik ----------
+  function createBone3D(x, y) {
+    const c = makeContainer('mascot-bone3d', BONE_W, BONE_H, x, y);
+    const T = THREE;
+    const bscene = new T.Scene();
+    const bcamera = new T.PerspectiveCamera(35, BONE_W / BONE_H, 0.1, 100);
+    bcamera.position.set(0, 0.2, 1.6);
+    bcamera.lookAt(0, 0, 0);
+    const amb = new T.AmbientLight(0xffffff, 1.3);
+    bscene.add(amb);
+    const key = new T.DirectionalLight(0xffffff, 1.5);
+    key.position.set(2, 3, 2);
+    bscene.add(key);
+    const fill = new T.DirectionalLight(0xfff2dd, 0.8);
+    fill.position.set(-2, 1, 2);
+    bscene.add(fill);
+    const renderer2 = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+    renderer2.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer2.setSize(BONE_W, BONE_H);
+    renderer2.setClearColor(0x000000, 0);
+    renderer2.outputColorSpace = T.SRGBColorSpace;
+    c.appendChild(renderer2.domElement);
+
+    const pivot = new T.Group();
+    bscene.add(pivot);
+
+    let raf = 0;
+    let disposed = false;
+
+    (async () => {
+      try {
+        const loader = new GLTFLoader();
+        const res = await fetch(BONE_MODEL_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const buf = await res.arrayBuffer();
+        const gltf = await new Promise((resolve, reject) => {
+          loader.parse(buf, '', resolve, reject);
+        });
+        const model = gltf.scene;
+        const box = new T.Box3().setFromObject(model);
+        const size = new T.Vector3();
+        const center = new T.Vector3();
+        box.getSize(size);
+        box.getCenter(center);
+        const maxDim = Math.max(size.x, size.y, size.z) || 1;
+        const scale = 0.7 / maxDim;
+        model.scale.setScalar(scale);
+        const box2 = new T.Box3().setFromObject(model);
+        const center2 = new T.Vector3();
+        box2.getCenter(center2);
+        model.position.sub(center2);
+        pivot.add(model);
+        pivot.rotation.x = 0.35;
+      } catch (e) {
+      }
+    })();
+
+    function loop() {
+      if (disposed) return;
+      raf = requestAnimationFrame(loop);
+      pivot.rotation.y += 0.018;
+      renderer2.render(bscene, bcamera);
+    }
+    loop();
+
+    return {
+      container: c,
+      dispose() {
+        disposed = true;
+        cancelAnimationFrame(raf);
+        try { renderer2.dispose(); } catch (e) {}
+        if (c.parentNode) c.remove();
+      },
+    };
+  }
+
+  function showYum(cx, cy) {
+    const y = document.createElement('div');
+    y.className = 'mascot-yum';
+    y.textContent = 'Yum!';
+    y.style.left = (cx - 18) + 'px';
+    y.style.top = (cy - 28) + 'px';
+    document.body.appendChild(y);
+    setTimeout(() => y.remove(), 950);
+  }
+
+  function removeBone(b) {
+    const i = bones.indexOf(b);
+    if (i >= 0) bones.splice(i, 1);
+    if (b.handle) b.handle.dispose();
+    if (targetBone === b) targetBone = null;
+  }
+
+  function spawnBone() {
+    if (bones.length >= MAX_BONES) return;
+    const margin = 90;
+    const x = margin + Math.random() * Math.max(40, window.innerWidth - margin * 2 - BONE_W);
+    const y = margin + Math.random() * Math.max(40, window.innerHeight - margin * 2 - BONE_H);
+    const handle = createBone3D(x, y);
+    const cx = x + BONE_W / 2;
+    const cy = y + BONE_H / 2;
+
+    const bone = { handle, x, y };
+    handle.container.addEventListener('click', async () => {
+      if (handle.container.classList.contains('eaten') || targetBone) return;
+      handle.container.classList.add('eaten');
+      targetBone = bone;
+      await moveDogTo(cx, cy + 20, RUN_SPEED);
+      if (targetBone !== bone) return;
+      handle.container.classList.add('gone');
+      setTimeout(() => removeBone(bone), 220);
+      showYum(cx, cy);
+      setTimeout(spawnBone, 2500 + Math.random() * 2000);
+    });
+
+    bones.push(bone);
   }
 
   function moveDogTo(cx, cy, speed) {
@@ -222,56 +311,6 @@
     });
   }
 
-  function showYum(cx, cy) {
-    const y = document.createElement('div');
-    y.className = 'mascot-yum';
-    y.textContent = 'Yum!';
-    y.style.left = (cx - 18) + 'px';
-    y.style.top = (cy - 28) + 'px';
-    document.body.appendChild(y);
-    setTimeout(() => y.remove(), 950);
-  }
-
-  function removeBone(b) {
-    const i = bones.indexOf(b);
-    if (i >= 0) bones.splice(i, 1);
-    if (b.el && b.el.parentNode) b.el.remove();
-    if (targetBone === b) targetBone = null;
-  }
-
-  function spawnBone() {
-    if (bones.length >= MAX_BONES) return;
-    const b = document.createElement('div');
-    b.className = 'mascot-bone';
-    const margin = 80;
-    const x = margin + Math.random() * Math.max(40, window.innerWidth - margin * 2 - BONE_W);
-    const y = margin + Math.random() * Math.max(40, window.innerHeight - margin * 2 - BONE_H);
-    b.style.left = x + 'px';
-    b.style.top = y + 'px';
-    b.innerHTML = '<svg viewBox="0 0 48 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-      '<path d="M9 7c-2.5-2.5-7 1.5-4.5 4.5C2 14.5 6.5 18.5 9 16h30c2.5 2.5 7-1.5 4.5-4.5 2.5-3-2-7-4.5-4.5z" fill="#f6edd6" stroke="#d8c89a" stroke-width="1.3" stroke-linejoin="round"/>' +
-      '</svg>';
-
-    const bone = { el: b, x: x, y: y };
-    const cx = x + BONE_W / 2;
-    const cy = y + BONE_H / 2;
-
-    b.addEventListener('click', async () => {
-      if (b.classList.contains('eaten') || targetBone) return;
-      b.classList.add('eaten');
-      targetBone = bone;
-      await moveDogTo(cx, cy + 20, RUN_SPEED);
-      if (targetBone !== bone) return;
-      b.classList.add('gone');
-      setTimeout(() => removeBone(bone), 220);
-      showYum(cx, cy);
-      setTimeout(spawnBone, 2500 + Math.random() * 2000);
-    });
-
-    document.body.appendChild(b);
-    bones.push(bone);
-  }
-
   async function wanderLoop() {
     while (true) {
       const delay = 3500 + Math.random() * 3500;
@@ -285,15 +324,10 @@
 
   async function init() {
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    makeContainer();
-    try {
-      await initThree();
-    } catch (err) {
-      console.warn('Mascot 3D could not load:', err);
-      if (container) {
-        container.innerHTML = '<svg viewBox="0 0 84 62" style="width:100%;height:100%" xmlns="http://www.w3.org/2000/svg"><g><ellipse cx="42" cy="58" rx="26" ry="3" fill="rgba(0,0,0,.25)"/><path d="M18 34 Q18 22 34 20 L52 20 Q68 20 70 30 L72 36 Q72 46 58 48 L30 48 Q16 48 16 38 Z" fill="#d4a574"/><ellipse cx="64" cy="24" rx="9" ry="8" fill="#d4a574"/><circle cx="62" cy="22" r="2" fill="#2a2a2a"/><circle cx="76" cy="30" r="2.2" fill="#2a2a2a"/></g></svg>';
-      }
-    }
+    const loaded = await loadThree();
+    THREE = loaded.THREE;
+    GLTFLoader = loaded.GLTFLoader;
+    await initDog();
     spawnBone();
     wanderLoop();
   }

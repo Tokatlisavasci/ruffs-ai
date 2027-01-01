@@ -744,20 +744,20 @@ button { cursor: pointer; }
 .mascot-dog.walking .leg4 { animation: legB 0.28s ease-in-out infinite; }
 .mascot-dog.walking .dog-body { animation: dogBob 0.28s ease-in-out infinite; }
 
-.mascot-bone {
+.mascot-bone3d {
   position: fixed;
-  width: 44px;
-  height: 28px;
+  width: 72px;
+  height: 72px;
   z-index: 89;
   cursor: pointer;
   animation: bonePop 0.3s ease;
-  filter: drop-shadow(0 3px 6px rgba(0,0,0,.3));
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,.3));
   transition: opacity 0.25s, transform 0.25s;
 }
-.mascot-bone svg { width: 100%; height: 100%; display: block; }
-.mascot-bone:hover { transform: scale(1.1); }
-.mascot-bone.eaten { pointer-events: none; opacity: 0.6; }
-.mascot-bone.gone { opacity: 0; transform: scale(0.4); }
+.mascot-bone3d canvas { width: 100%; height: 100%; display: block; }
+.mascot-bone3d:hover { transform: scale(1.08); }
+.mascot-bone3d.eaten { pointer-events: none; opacity: 0.6; }
+.mascot-bone3d.gone { opacity: 0; transform: scale(0.4); }
 
 .mascot-yum {
   position: fixed;
