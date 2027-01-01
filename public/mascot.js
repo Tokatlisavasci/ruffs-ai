@@ -19,7 +19,7 @@
   let facing = 1;
   let facingTarget = 1;
 
-  let container, renderer, scene, camera, dogModel, THREE, GLTFLoader, mixer, currentAction;
+  let container, renderer, scene, camera, dogModel, dogPivot, THREE, GLTFLoader, mixer, currentAction;
   let actions = {};
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -100,9 +100,11 @@
     dogModel.position.x -= center2.x;
     dogModel.position.z -= center2.z;
     dogModel.position.y -= box2.min.y;
-    dogModel.rotation.y = Math.PI / 2;
 
-    scene.add(dogModel);
+    dogPivot = new T.Group();
+    dogPivot.add(dogModel);
+    dogPivot.rotation.y = Math.PI / 2;
+    scene.add(dogPivot);
 
     mixer = new T.AnimationMixer(dogModel);
     (gltf.animations || []).forEach((clip) => {
@@ -131,10 +133,11 @@
 
     facing += (facingTarget - facing) * Math.min(1, dt * 8);
 
-    if (dogModel) {
+    if (dogPivot) {
       let angle = Math.PI / 2 + (1 - (facing + 1) / 2) * Math.PI;
-      if (moving && targetBone) angle += Math.PI;
-      dogModel.rotation.y = angle;
+      dogPivot.rotation.y = angle;
+    }
+    if (dogModel) {
       const box = new THREE.Box3().setFromObject(dogModel);
       dogModel.position.y -= box.min.y;
     }
