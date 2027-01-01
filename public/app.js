@@ -662,6 +662,7 @@
   function newChat() {
     if (state.streaming) stopStreaming();
     state.currentId = null;
+    try { localStorage.removeItem(STORAGE_CURRENT); } catch {}
     input.value = '';
     autoGrow();
     renderAttachments();
