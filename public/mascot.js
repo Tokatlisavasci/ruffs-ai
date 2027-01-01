@@ -40,12 +40,12 @@
 
   async function loadThree() {
     try {
-      const T = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
-      const mod = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
-      return { THREE: T, GLTFLoader: mod.GLTFLoader };
-    } catch (e) {
       const T = await import('https://esm.sh/three@0.160.0');
       const mod = await import('https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
+      return { THREE: T, GLTFLoader: mod.GLTFLoader };
+    } catch (e) {
+      const T = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+      const mod = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
       return { THREE: T, GLTFLoader: mod.GLTFLoader };
     }
   }
@@ -88,8 +88,11 @@
     let lastErr = null;
     for (const url of MODEL_URLS) {
       try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const buf = await res.arrayBuffer();
         gltf = await new Promise((resolve, reject) => {
-          loader.load(url, resolve, undefined, reject);
+          loader.parse(buf, '', resolve, reject);
         });
         break;
       } catch (e) {
