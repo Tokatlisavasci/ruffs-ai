@@ -11,6 +11,7 @@
   ].join(' ');
   const STORAGE_CHATS = 'ruffs_chats_v1';
   const STORAGE_CURRENT = 'ruffs_current_v1';
+  const STORAGE_BONES = 'ruffs_bones_v1';
   const STORAGE_USER = 'ruffs_user_v1';
   const STORAGE_SUGGESTIONS = 'ruffs_suggestions_v1';
   const MAX_FILE_TEXT = 20000;
@@ -29,6 +30,7 @@
     user: null,
     googleClientId: '',
     suggestions: [],
+    boneCount: 0,
     suggestionSeq: 0,
   };
 
@@ -47,6 +49,7 @@
     loginModal: $('loginModal'),
     toast: $('toast'),
     userBtn: $('userBtn'),
+    boneCount: $('boneCount'),
     googleSignin: $('googleSignin'),
     googleHint: $('googleHint'),
     userCard: $('userCard'),
@@ -536,6 +539,36 @@
     if (state.user && !state.user.email) state.user = null;
   }
 
+  function boneKey() {
+    return state.user && state.user.email ? STORAGE_BONES + ':' + state.user.email : null;
+  }
+
+  function loadBoneCount() {
+    const key = boneKey();
+    if (!key) { state.boneCount = 0; return; }
+    try {
+      state.boneCount = Number(localStorage.getItem(key) || '0') || 0;
+    } catch {
+      state.boneCount = 0;
+    }
+  }
+
+  function saveBoneCount() {
+    const key = boneKey();
+    if (!key) return;
+    try { localStorage.setItem(key, String(state.boneCount)); } catch {}
+  }
+
+  function renderBoneCount() {
+    if (el.boneCount) el.boneCount.textContent = state.boneCount;
+  }
+
+  function addBonePoint() {
+    state.boneCount += 1;
+    saveBoneCount();
+    renderBoneCount();
+  }
+
   function updateUserUI() {
     const u = state.user;
     if (u) {
@@ -564,6 +597,8 @@
       el.userCard.hidden = true;
       el.logoutBtn.hidden = true;
     }
+    loadBoneCount();
+    renderBoneCount();
   }
 
   function decodeJwtPayload(token) {
@@ -1115,6 +1150,7 @@
     setupVoice();
     bindEvents();
     updateUserUI();
+    window.ruffsAddBonePoint = addBonePoint;
     loadConfig();
     updateView();
     renderMessages();

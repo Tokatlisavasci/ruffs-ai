@@ -211,6 +211,25 @@ button { cursor: pointer; }
   flex-direction: column;
   overflow: hidden;
 }
+
+.bone-counter {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #333;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.bone-counter-icon { font-size: 16px; line-height: 1; }
 .rail-user img.rail-avatar {
   width: 26px;
   height: 26px;

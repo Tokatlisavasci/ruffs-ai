@@ -323,6 +323,7 @@
       handle.container.classList.add('gone');
       setTimeout(() => removeBone(bone), 220);
       showYum(cx, cy);
+      try { if (typeof window.ruffsAddBonePoint === 'function') window.ruffsAddBonePoint(); } catch (e) {}
     });
 
     bones.push(bone);
