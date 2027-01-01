@@ -35,9 +35,26 @@
     return container;
   }
 
+  async function loadThree() {
+    try {
+      const T = await import('https://esm.sh/three@0.160.0');
+      const mod = await import('https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
+      return { THREE: T, GLTFLoader: mod.GLTFLoader };
+    } catch (e) {
+      const T = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+      const mod = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
+      return { THREE: T, GLTFLoader: mod.GLTFLoader };
+    }
+  }
+
+  const MODEL_URLS = [
+    'https://cdn.3dassets.dev/assets/28137/v1/model.glb',
+    'https://cdn.3dassets.dev/assets/20583/v1/model.glb',
+  ];
+
   async function initThree() {
-    THREE = await import('https://esm.sh/three@0.160.0');
-    const { GLTFLoader } = await import('https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
+    const { THREE: T, GLTFLoader } = await loadThree();
+    THREE = T;
 
     scene = new THREE.Scene();
 
@@ -65,9 +82,19 @@
     container.appendChild(renderer.domElement);
 
     const loader = new GLTFLoader();
-    const gltf = await new Promise((resolve, reject) => {
-      loader.load(MODEL_URL, resolve, undefined, reject);
-    });
+    let gltf = null;
+    let lastErr = null;
+    for (const url of MODEL_URLS) {
+      try {
+        gltf = await new Promise((resolve, reject) => {
+          loader.load(url, resolve, undefined, reject);
+        });
+        break;
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+    if (!gltf) throw (lastErr || new Error('no model'));
 
     dogModel = gltf.scene;
 
@@ -239,8 +266,9 @@
       await initThree();
     } catch (err) {
       console.warn('Mascot 3D could not load:', err);
-      if (container) container.remove();
-      return;
+      if (container) {
+        container.innerHTML = '<svg viewBox="0 0 84 62" style="width:100%;height:100%" xmlns="http://www.w3.org/2000/svg"><g><ellipse cx="42" cy="58" rx="26" ry="3" fill="rgba(0,0,0,.25)"/><path d="M18 34 Q18 22 34 20 L52 20 Q68 20 70 30 L72 36 Q72 46 58 48 L30 48 Q16 48 16 38 Z" fill="#d4a574"/><ellipse cx="64" cy="24" rx="9" ry="8" fill="#d4a574"/><circle cx="62" cy="22" r="2" fill="#2a2a2a"/><circle cx="76" cy="30" r="2.2" fill="#2a2a2a"/></g></svg>';
+      }
     }
     spawnBone();
     wanderLoop();
