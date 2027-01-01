@@ -37,19 +37,18 @@
 
   async function loadThree() {
     try {
-      const T = await import('https://esm.sh/three@0.160.0');
-      const mod = await import('https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
-      return { THREE: T, GLTFLoader: mod.GLTFLoader };
-    } catch (e) {
       const T = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
       const mod = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
+      return { THREE: T, GLTFLoader: mod.GLTFLoader };
+    } catch (e) {
+      const T = await import('https://esm.sh/three@0.160.0');
+      const mod = await import('https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
       return { THREE: T, GLTFLoader: mod.GLTFLoader };
     }
   }
 
   const MODEL_URLS = [
-    'https://cdn.3dassets.dev/assets/28137/v1/model.glb',
-    'https://cdn.3dassets.dev/assets/20583/v1/model.glb',
+    '/models/dog.glb',
   ];
 
   async function initThree() {
