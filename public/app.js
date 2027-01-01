@@ -15,6 +15,10 @@
   const STORAGE_SUGGESTIONS = 'ruffs_suggestions_v1';
   const MAX_FILE_TEXT = 20000;
   const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
+  // Advertising.chat web embed (ana sayfa reklam alanı)
+  const ADCHAT_KEY = '';
+  const ADCHAT_AD_UNIT = '';
+  const ADCHAT_EMBED_SRC = 'https://adchat-embed.web.app/v0/adchat-embed.js';
 
 
   // ---------- Durum ----------
@@ -55,6 +59,7 @@
     userName: $('userName'),
     userEmail: $('userEmail'),
     logoutBtn: $('logoutBtn'),
+    homeAd: $('homeAd'),
   };
   // Çıkış yapınca profil düğmesinin eski ikonuna dönmek için saklanır
   let userBtnIconHtml = '';
@@ -454,8 +459,25 @@
     // Composer'ı doğru yuvaya taşı
     const target = chat ? el.chatDock : el.welcomeDock;
     if (composerArea.parentElement !== target) target.appendChild(composerArea);
+    if (!chat) mountHomeAd();
     renderChatList();
     closeDrawer();
+  }
+
+  // ---------- Ana sayfa reklamı (Advertising.chat web embed) ----------
+  function mountHomeAd() {
+    if (!ADCHAT_KEY) return;
+    if (el.homeAd.childElementCount) return;
+    const slot = document.createElement('div');
+    slot.className = 'home-ad-slot';
+    const script = document.createElement('script');
+    script.src = ADCHAT_EMBED_SRC;
+    script.async = true;
+    script.dataset.key = ADCHAT_KEY;
+    if (ADCHAT_AD_UNIT) script.dataset.adUnit = ADCHAT_AD_UNIT;
+    slot.appendChild(script);
+    el.homeAd.appendChild(slot);
+    el.homeAd.hidden = false;
   }
 
   // ---------- History drawer ----------
