@@ -764,11 +764,6 @@
     updateView();
     renderMessages();
     input.focus();
-    try {
-      const spawn = () => { if (typeof window.ruffsSpawnBone === 'function') window.ruffsSpawnBone(); };
-      spawn();
-      setTimeout(spawn, 1200);
-    } catch (e) {}
 
     const assistantMsg = { id: uid(), role: 'assistant', content: '' };
     chat.messages.push(assistantMsg);
@@ -877,7 +872,8 @@
       });
       actions.appendChild(copy);
       bodyEl.appendChild(actions);
-      maybeShowChatAd(chat, assistantMsg.id).finally(() => scrollToBottom(true));
+      await maybeShowChatAd(chat, assistantMsg.id).catch(() => {});
+      scrollToBottom(true);
     } catch (err) {
       if (err?.name === 'AbortError') {
         if (!assistantMsg.content) {
@@ -899,6 +895,7 @@
         }
       }
     } finally {
+      try { if (typeof window.ruffsSpawnBone === 'function') window.ruffsSpawnBone(); } catch (e) {}
       state.streaming = false;
       state.abortController = null;
       updateComposerButtons();
