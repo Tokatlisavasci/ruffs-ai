@@ -220,16 +220,14 @@ button { cursor: pointer; }
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 8px 14px;
-  font-size: 14px;
+  background: transparent;
+  border: none;
+  padding: 6px 4px;
+  font-size: 15px;
   font-weight: 700;
   color: #333;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
 }
-.bone-counter-icon { font-size: 16px; line-height: 1; }
+.bone-counter-icon { font-size: 18px; line-height: 1; }
 .rail-user img.rail-avatar {
   width: 26px;
   height: 26px;
