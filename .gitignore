@@ -1,0 +1,11 @@
+node_modules/
+.env
+*.log
+
+# Sunucu ayarlari (API anahtari icerir) - repoya girmez
+public/api/config.php
+
+# Gecici dosyalar ve yukleme paketi
+.cloud-attachments/
+.freebuff/
+*.zip

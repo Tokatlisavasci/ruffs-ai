@@ -1,0 +1,10 @@
+{
+  "name": "ruffs-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ruffs AI - Yandex AI tarzı yapay zeka sohbet sitesi (OpenAI uyumlu API)",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
