@@ -1,8 +1,8 @@
 (async () => {
   'use strict';
 
-  const DOG_W = 180;
-  const DOG_H = 180;
+  const DOG_W = 150;
+  const DOG_H = 150;
   const BONE_W = 72;
   const BONE_H = 72;
   const MAX_BONES = 1;
@@ -211,6 +211,7 @@
         model.position.sub(center2);
         pivot.add(model);
         pivot.rotation.x = 0.35;
+        pivot.rotation.y = 0.8;
       } catch (e) {
       }
     })();
@@ -218,7 +219,6 @@
     function loop() {
       if (disposed) return;
       raf = requestAnimationFrame(loop);
-      pivot.rotation.y += 0.018;
       renderer2.render(bscene, bcamera);
     }
     loop();
@@ -270,7 +270,6 @@
       handle.container.classList.add('gone');
       setTimeout(() => removeBone(bone), 220);
       showYum(cx, cy);
-      setTimeout(spawnBone, 2500 + Math.random() * 2000);
     });
 
     bones.push(bone);
@@ -332,7 +331,7 @@
     THREE = loaded.THREE;
     GLTFLoader = loaded.GLTFLoader;
     await initDog();
-    spawnBone();
+    window.ruffsSpawnBone = spawnBone;
     wanderLoop();
   }
 

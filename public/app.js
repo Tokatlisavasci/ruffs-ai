@@ -756,6 +756,7 @@
     updateView();
     renderMessages();
     input.focus();
+    try { if (typeof window.ruffsSpawnBone === 'function') window.ruffsSpawnBone(); } catch (e) {}
 
     const assistantMsg = { id: uid(), role: 'assistant', content: '' };
     chat.messages.push(assistantMsg);
