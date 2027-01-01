@@ -479,6 +479,9 @@
     slot.className = 'chat-ad';
     anchor.insertAdjacentElement('afterend', slot);
     chatAd = { chatId: chat.id, el: slot };
+    // Reklam içeriği sonradan render olunca da en alta kaydır.
+    const obs = new MutationObserver(() => scrollToBottom());
+    obs.observe(slot, { childList: true, subtree: true });
     const messages = chat.messages
       .filter((m) => !m.error && m.content && (m.role === 'user' || m.role === 'assistant'))
       .map((m) => ({ role: m.role, content: m.content, ...(m.id ? { id: m.id } : {}) }));
@@ -491,6 +494,9 @@
     if (!ok || chatAd?.el !== slot || state.currentId !== chat.id) {
       if (chatAd?.el === slot) chatAd = null;
       slot.remove();
+      obs.disconnect();
+    } else {
+      setTimeout(() => { scrollToBottom(); obs.disconnect(); }, 1500);
     }
     scrollToBottom();
   }
