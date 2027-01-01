@@ -252,9 +252,17 @@
   }
 
   let boneMode = 0; // 0: random, 1: on ad
+  let pendingAdBone = false;
   function spawnBone(opts) {
     if (bones.length >= MAX_BONES) return;
-    const preferAd = !!(opts && opts.onAd);
+    // Determine desired mode from boneMode unless forced by opts.
+    const forceOnAd = !!(opts && opts.onAd);
+    const forceRandom = !!(opts && opts.onRandom);
+    let preferAd;
+    if (forceOnAd) preferAd = true;
+    else if (forceRandom) preferAd = false;
+    else preferAd = (boneMode % 2) === 1;
+
     let x, y;
     const ad = document.querySelector('.chat-ad');
     if (preferAd && ad) {
@@ -267,11 +275,15 @@
     if (x === undefined || y === undefined) {
       if (preferAd && !ad) {
         // Reklam henüz yoksa biraz bekle, sonra yine dene.
+        pendingAdBone = true;
         setTimeout(() => {
+          if (!pendingAdBone) return;
           if (bones.length >= MAX_BONES) return;
           const ad2 = document.querySelector('.chat-ad');
-          if (ad2) spawnBone({ onAd: true, _retry: true });
-          else spawnBone({ onAd: false, _retry: true });
+          if (ad2) {
+            pendingAdBone = false;
+            spawnBone({ onAd: true, _retry: true, _force: true });
+          }
         }, 1800);
         return;
       }
@@ -314,6 +326,8 @@
     });
 
     bones.push(bone);
+    boneMode += 1;
+    pendingAdBone = false;
   }
 
   function moveDogTo(cx, cy, speed) {
@@ -373,10 +387,11 @@
     GLTFLoader = loaded.GLTFLoader;
     await initDog();
     window.ruffsSpawnBone = (opts) => {
-      const onAd = (boneMode % 2) === 1;
-      boneMode += 1;
-      spawnBone({ onAd, ...(opts || {}) });
+      // If a bone is already on screen, do nothing; mode stays for next attempt.
+      if (bones.length >= MAX_BONES) return;
+      spawnBone(opts || {});
     };
+
     wanderLoop();
   }
 
