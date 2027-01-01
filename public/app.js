@@ -46,7 +46,6 @@
     scrim: $('scrim'),
     loginModal: $('loginModal'),
     toast: $('toast'),
-    loginBtn: $('loginBtn'),
     userBtn: $('userBtn'),
     googleSignin: $('googleSignin'),
     googleHint: $('googleHint'),
@@ -533,18 +532,6 @@
     const u = state.user;
     if (u) {
       const first = (u.name || u.email || 'Account').split(' ')[0];
-      el.loginBtn.classList.add('logged-in');
-      el.loginBtn.innerHTML = '';
-      if (u.picture) {
-        const img = document.createElement('img');
-        img.src = u.picture;
-        img.alt = '';
-        img.referrerPolicy = 'no-referrer';
-        el.loginBtn.appendChild(img);
-      }
-      const sp = document.createElement('span');
-      sp.textContent = first;
-      el.loginBtn.appendChild(sp);
 
       el.userBtn.innerHTML = '';
       if (u.picture) {
@@ -565,8 +552,6 @@
       el.userName.textContent = u.name || 'Google user';
       el.userEmail.textContent = u.email || '';
     } else {
-      el.loginBtn.classList.remove('logged-in');
-      el.loginBtn.textContent = 'Log In';
       el.userBtn.innerHTML = userBtnIconHtml;
       el.userCard.hidden = true;
       el.logoutBtn.hidden = true;
@@ -1068,7 +1053,6 @@
     $('appBtn').addEventListener('click', () => showToast('Mobile app is coming soon.'));
     userBtnIconHtml = el.userBtn.innerHTML;
     el.userBtn.addEventListener('click', openLogin);
-    el.loginBtn.addEventListener('click', openLogin);
     $('closeLogin').addEventListener('click', closeLogin);
     $('okLogin').addEventListener('click', closeLogin);
     el.logoutBtn.addEventListener('click', () => {
