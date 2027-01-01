@@ -480,8 +480,8 @@
     anchor.insertAdjacentElement('afterend', slot);
     chatAd = { chatId: chat.id, el: slot };
     // Reklam içeriği sonradan render olunca da en alta kaydır.
-    const obs = new MutationObserver(() => scrollToBottom());
-    obs.observe(slot, { childList: true, subtree: true });
+    const obs = new MutationObserver(() => scrollToBottom(true));
+    obs.observe(slot, { childList: true, subtree: true, attributes: true });
     const messages = chat.messages
       .filter((m) => !m.error && m.content && (m.role === 'user' || m.role === 'assistant'))
       .map((m) => ({ role: m.role, content: m.content, ...(m.id ? { id: m.id } : {}) }));
@@ -496,9 +496,10 @@
       slot.remove();
       obs.disconnect();
     } else {
-      setTimeout(() => { scrollToBottom(); obs.disconnect(); }, 1500);
+      scrollToBottom(true);
+      setTimeout(() => { scrollToBottom(true); obs.disconnect(); }, 1600);
     }
-    scrollToBottom();
+    scrollToBottom(true);
   }
 
   // ---------- History drawer ----------
@@ -876,7 +877,7 @@
       });
       actions.appendChild(copy);
       bodyEl.appendChild(actions);
-      maybeShowChatAd(chat, assistantMsg.id).finally(() => scrollToBottom());
+      maybeShowChatAd(chat, assistantMsg.id).finally(() => scrollToBottom(true));
     } catch (err) {
       if (err?.name === 'AbortError') {
         if (!assistantMsg.content) {
