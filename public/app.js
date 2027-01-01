@@ -492,6 +492,7 @@
       if (chatAd?.el === slot) chatAd = null;
       slot.remove();
     }
+    scrollToBottom();
   }
 
   // ---------- History drawer ----------
@@ -869,7 +870,7 @@
       });
       actions.appendChild(copy);
       bodyEl.appendChild(actions);
-      maybeShowChatAd(chat, assistantMsg.id);
+      maybeShowChatAd(chat, assistantMsg.id).finally(() => scrollToBottom());
     } catch (err) {
       if (err?.name === 'AbortError') {
         if (!assistantMsg.content) {
