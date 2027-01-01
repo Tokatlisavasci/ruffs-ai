@@ -1,8 +1,8 @@
 (async () => {
   'use strict';
 
-  const DOG_W = 150;
-  const DOG_H = 150;
+  const DOG_W = 120;
+  const DOG_H = 120;
   const BONE_W = 72;
   const BONE_H = 72;
   const MAX_BONES = 1;
