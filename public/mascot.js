@@ -100,7 +100,7 @@
     dogModel.position.x -= center2.x;
     dogModel.position.z -= center2.z;
     dogModel.position.y -= box2.min.y;
-    dogModel.rotation.y = Math.PI * 1.5;
+    dogModel.rotation.y = Math.PI / 2;
 
     scene.add(dogModel);
 
@@ -132,7 +132,7 @@
     facing += (facingTarget - facing) * Math.min(1, dt * 8);
 
     if (dogModel) {
-      const angle = Math.PI * 1.5 + (1 - (facing + 1) / 2) * Math.PI;
+      const angle = Math.PI / 2 + (1 - (facing + 1) / 2) * Math.PI;
       dogModel.rotation.y = angle;
       const box = new THREE.Box3().setFromObject(dogModel);
       dogModel.position.y -= box.min.y;
