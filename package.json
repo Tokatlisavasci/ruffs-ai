@@ -5,6 +5,11 @@
   "description": "Ruffs AI - Yandex AI tarzı yapay zeka sohbet sitesi (OpenAI uyumlu API)",
   "type": "module",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "build:promo": "esbuild src/elo-promo.js --bundle --format=iife --minify --outfile=public/promo.js"
+  },
+  "devDependencies": {
+    "@elo-ads/web-sdk": "0.10.0",
+    "esbuild": "^0.25.0"
   }
 }

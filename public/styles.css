@@ -452,6 +452,20 @@ button { cursor: pointer; }
   to { background-position: -200% 0; }
 }
 
+/* ---------- Sohbet içi reklam (Elo) ---------- */
+.chat-ad {
+  margin-left: 42px;
+  max-width: 560px;
+  color: #e6e7e8;
+  background: #262728;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow: hidden;
+}
+.chat-ad .elo-ad-title { color: #f2f2f3; }
+.chat-ad .elo-ad-description, .chat-ad .elo-ad-sponsored { color: #9b9c9e; }
+
 /* ---------- Messages ---------- */
 .messages {
   display: none;

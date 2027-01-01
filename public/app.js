@@ -60,6 +60,8 @@
   let userBtnIconHtml = '';
   // composer öğeleri init sırasında doldurulur
   let composerArea, input, sendBtn, stopBtn, micBtn, fileInput, attachmentsEl;
+  // Açık sohbetteki Elo reklam alanı
+  let chatAd = null;
 
   // ---------- Yardımcılar ----------
   function uid() {
@@ -436,6 +438,7 @@
   }
 
   function renderMessages() {
+    clearChatAd();
     const chat = getCurrentChat();
     el.messages.innerHTML = '';
     if (!chat) return;
@@ -456,6 +459,40 @@
     if (composerArea.parentElement !== target) target.appendChild(composerArea);
     renderChatList();
     closeDrawer();
+  }
+
+  // ---------- Sohbet içi reklam (Elo) ----------
+  function clearChatAd() {
+    if (chatAd?.el) chatAd.el.remove();
+    chatAd = null;
+    if (window.RuffsPromo) window.RuffsPromo.clear();
+  }
+
+  async function maybeShowChatAd(chat, msgId) {
+    if (!window.RuffsPromo || state.currentId !== chat.id) return;
+    const inner = el.messages.querySelector('.message-inner');
+    const anchor = inner && msgId
+      ? inner.querySelector(`.msg[data-msg-id="${msgId}"]`)
+      : null;
+    if (!inner || !anchor) return;
+    clearChatAd();
+    const slot = document.createElement('div');
+    slot.className = 'chat-ad';
+    anchor.insertAdjacentElement('afterend', slot);
+    chatAd = { chatId: chat.id, el: slot };
+    const messages = chat.messages
+      .filter((m) => !m.error && m.content && (m.role === 'user' || m.role === 'assistant'))
+      .map((m) => ({ role: m.role, content: m.content, ...(m.id ? { id: m.id } : {}) }));
+    const ok = await window.RuffsPromo.show(slot, {
+      messages,
+      chatId: chat.id,
+      placementType: 'in_chat',
+      maxWidth: Math.min(inner.clientWidth || 700, 760),
+    });
+    if (!ok || chatAd?.el !== slot || state.currentId !== chat.id) {
+      if (chatAd?.el === slot) chatAd = null;
+      slot.remove();
+    }
   }
 
   // ---------- History drawer ----------
@@ -842,6 +879,7 @@
       });
       actions.appendChild(copy);
       bodyEl.appendChild(actions);
+      maybeShowChatAd(chat, assistantMsg.id);
     } catch (err) {
       if (err?.name === 'AbortError') {
         if (!assistantMsg.content) {
