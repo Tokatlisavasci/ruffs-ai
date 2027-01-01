@@ -722,9 +722,10 @@ button { cursor: pointer; }
   filter: drop-shadow(0 4px 8px rgba(0,0,0,.35));
 }
 .mascot-dog svg { width: 100%; height: 100%; display: block; }
+.mascot-dog svg { transition: transform 0.22s ease; }
 .mascot-dog .tail {
-  transform-origin: 48px 40px;
-  animation: tailWag 0.35s ease-in-out infinite alternate;
+  transform-origin: 16px 30px;
+  animation: tailWag 0.32s ease-in-out infinite alternate;
 }
 .mascot-dog.walking .tail { animation-duration: 0.18s; }
 .mascot-dog.flip svg { transform: scaleX(-1); }

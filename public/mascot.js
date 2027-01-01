@@ -14,21 +14,23 @@
   let moving = false;
   let targetBone = null;
 
-  const dogSvg = '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+  const dogSvg = '<svg viewBox="0 0 84 62" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+    '<ellipse cx="42" cy="58" rx="26" ry="3" fill="rgba(0,0,0,.25)"/>' +
     '<g class="dog-body">' +
-    '<ellipse cx="30" cy="44" rx="18" ry="12" fill="#c9a47a"/>' +
-    '<circle cx="30" cy="22" r="13" fill="#c9a47a"/>' +
-    '<ellipse cx="19" cy="12" rx="5" ry="8" fill="#a8845a" transform="rotate(-25 19 12)"/>' +
-    '<ellipse cx="41" cy="12" rx="5" ry="8" fill="#a8845a" transform="rotate(25 41 12)"/>' +
-    '<circle cx="25" cy="20" r="2" fill="#222"/>' +
-    '<circle cx="35" cy="20" r="2" fill="#222"/>' +
-    '<ellipse cx="30" cy="26" rx="3" ry="2" fill="#222"/>' +
-    '<path d="M27 30 q3 3 6 0" stroke="#222" stroke-width="1.5" fill="none" stroke-linecap="round"/>' +
-    '<g class="leg leg1"><rect x="16" y="50" width="6" height="10" rx="2" fill="#a8845a"/></g>' +
-    '<g class="leg leg2"><rect x="26" y="52" width="6" height="10" rx="2" fill="#a8845a"/></g>' +
-    '<g class="leg leg3"><rect x="36" y="50" width="6" height="10" rx="2" fill="#a8845a"/></g>' +
-    '<g class="leg leg4"><rect x="44" y="48" width="6" height="10" rx="2" fill="#a8845a"/></g>' +
-    '<path class="tail" d="M48 40 q10 -6 8 -16" stroke="#a8845a" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+    '<path d="M18 34 Q18 22 34 20 L52 20 Q68 20 70 30 L72 36 Q72 46 58 48 L30 48 Q16 48 16 38 Z" fill="#d4a574"/>' +
+    '<path d="M52 20 Q60 14 66 18 Q72 22 70 30" fill="#d4a574"/>' +
+    '<ellipse cx="64" cy="24" rx="9" ry="8" fill="#d4a574"/>' +
+    '<path d="M68 26 Q76 24 78 30 Q78 36 72 36 L66 34" fill="#e8c99a"/>' +
+    '<circle cx="62" cy="22" r="2" fill="#2a2a2a"/>' +
+    '<circle cx="62.6" cy="21.4" r="0.7" fill="#fff"/>' +
+    '<circle cx="76" cy="30" r="2.2" fill="#2a2a2a"/>' +
+    '<path d="M56 18 Q54 10 58 8 Q62 8 62 14" fill="#a67c52"/>' +
+    '<path d="M16 34 Q8 26 10 18 Q14 20 16 28" fill="#a67c52"/>' +
+    '<path class="tail" d="M16 30 Q6 22 8 12 Q12 14 14 22" fill="none" stroke="#a67c52" stroke-width="5" stroke-linecap="round"/>' +
+    '<g class="leg leg1"><rect x="22" y="46" width="6" height="12" rx="3" fill="#a67c52"/></g>' +
+    '<g class="leg leg2"><rect x="30" y="46" width="6" height="12" rx="3" fill="#a67c52"/></g>' +
+    '<g class="leg leg3"><rect x="50" y="46" width="6" height="12" rx="3" fill="#a67c52"/></g>' +
+    '<g class="leg leg4"><rect x="58" y="46" width="6" height="12" rx="3" fill="#a67c52"/></g>' +
     '</g>' +
     '</svg>';
 
