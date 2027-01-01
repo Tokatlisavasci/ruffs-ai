@@ -251,11 +251,34 @@
     if (targetBone === b) targetBone = null;
   }
 
-  function spawnBone() {
+  let boneMode = 0; // 0: random, 1: on ad
+  function spawnBone(opts) {
     if (bones.length >= MAX_BONES) return;
-    const margin = 90;
-    const x = margin + Math.random() * Math.max(40, window.innerWidth - margin * 2 - BONE_W);
-    const y = margin + Math.random() * Math.max(40, window.innerHeight - margin * 2 - BONE_H);
+    const preferAd = !!(opts && opts.onAd);
+    let x, y;
+    const ad = document.querySelector('.chat-ad');
+    if (preferAd && ad) {
+      const r = ad.getBoundingClientRect();
+      if (r.width > 20 && r.height > 20) {
+        x = clamp(r.left + r.width / 2 - BONE_W / 2 + (Math.random() * 40 - 20), 8, window.innerWidth - BONE_W - 8);
+        y = clamp(r.top + 10 + (Math.random() * Math.max(10, r.height - BONE_H - 20)), 8, window.innerHeight - BONE_H - 8);
+      }
+    }
+    if (x === undefined || y === undefined) {
+      if (preferAd && !ad) {
+        // Reklam henüz yoksa biraz bekle, sonra yine dene.
+        setTimeout(() => {
+          if (bones.length >= MAX_BONES) return;
+          const ad2 = document.querySelector('.chat-ad');
+          if (ad2) spawnBone({ onAd: true, _retry: true });
+          else spawnBone({ onAd: false, _retry: true });
+        }, 1800);
+        return;
+      }
+      const margin = 90;
+      x = margin + Math.random() * Math.max(40, window.innerWidth - margin * 2 - BONE_W);
+      y = margin + Math.random() * Math.max(40, window.innerHeight - margin * 2 - BONE_H);
+    }
     const handle = createBone3D(x, y);
     const cx = x + BONE_W / 2;
     const cy = y + BONE_H / 2;
@@ -331,7 +354,11 @@
     THREE = loaded.THREE;
     GLTFLoader = loaded.GLTFLoader;
     await initDog();
-    window.ruffsSpawnBone = spawnBone;
+    window.ruffsSpawnBone = (opts) => {
+      const onAd = (boneMode % 2) === 1;
+      boneMode += 1;
+      spawnBone({ onAd, ...(opts || {}) });
+    };
     wanderLoop();
   }
 
