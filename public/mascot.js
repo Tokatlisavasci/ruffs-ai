@@ -20,7 +20,7 @@
   let walkPhase = 0;
   let walkStrength = 0;
 
-  let container, renderer, scene, camera, dogModel;
+  let container, renderer, scene, camera, dogModel, THREE;
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
@@ -36,7 +36,7 @@
   }
 
   async function initThree() {
-    const THREE = await import('https://esm.sh/three@0.160.0');
+    THREE = await import('https://esm.sh/three@0.160.0');
     const { GLTFLoader } = await import('https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
 
     scene = new THREE.Scene();
