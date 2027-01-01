@@ -21,6 +21,9 @@
   let walkStrength = 0;
 
   let container, renderer, scene, camera, dogModel, THREE;
+  let mixer = null;
+  let actions = {};
+  let currentAction = null;
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
@@ -118,7 +121,15 @@
 
     scene.add(dogModel);
 
-    const shadowGeo = new THREE.CircleGeometry(0.28, 32);
+    // Animasyonlar (Walk / Idle / Run)
+    mixer = new THREE.AnimationMixer(dogModel);
+    (gltf.animations || []).forEach((clip) => {
+      actions[clip.name] = mixer.clipAction(clip);
+    });
+    const idle = actions['Idle'] || actions['Walk'] || Object.values(actions)[0];
+    if (idle) { idle.play(); currentAction = idle; }
+
+    const shadowGeo = new THREE.CircleGeometry(0.42, 32);
     const shadowMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.22 });
     const shadow = new THREE.Mesh(shadowGeo, shadowMat);
     shadow.rotation.x = -Math.PI / 2;
@@ -145,14 +156,25 @@
       walkPhase += dt * (moving && targetBone ? 10 : 7);
     }
 
+    // Animasyon gecisi
+    if (mixer) {
+      let desired = 'Idle';
+      if (moving) desired = targetBone ? 'Run' : 'Walk';
+      if (!actions[desired]) desired = Object.keys(actions)[0];
+      if (desired && actions[desired] && actions[desired] !== currentAction) {
+        const next = actions[desired];
+        if (currentAction) currentAction.fadeOut(0.2);
+        next.reset().fadeIn(0.2).play();
+        currentAction = next;
+      }
+      mixer.update(dt);
+    }
+
     if (dogModel) {
       const angle = Math.PI / 2 + (1 - (facing + 1) / 2) * Math.PI;
       dogModel.rotation.y = angle;
-      dogModel.rotation.z = Math.sin(walkPhase) * 0.03 * walkStrength;
-      dogModel.rotation.x = Math.sin(walkPhase * 2) * 0.015 * walkStrength;
       const box = new THREE.Box3().setFromObject(dogModel);
       dogModel.position.y -= box.min.y;
-      dogModel.position.y += Math.abs(Math.sin(walkPhase)) * 0.018 * walkStrength;
     }
 
     renderer.render(scene, camera);
