@@ -1,8 +1,8 @@
 (async () => {
   'use strict';
 
-  const DOG_W = 140;
-  const DOG_H = 140;
+  const DOG_W = 180;
+  const DOG_H = 180;
   const BONE_W = 44;
   const BONE_H = 28;
   const MAX_BONES = 1;
@@ -61,8 +61,8 @@
     scene = new THREE.Scene();
 
     camera = new THREE.PerspectiveCamera(35, DOG_W / DOG_H, 0.1, 100);
-    camera.position.set(0, 0.45, 1.6);
-    camera.lookAt(0, 0.28, 0);
+    camera.position.set(0, 0.75, 2.8);
+    camera.lookAt(0, 0.35, 0);
 
     const amb = new THREE.AmbientLight(0xffffff, 1.1);
     scene.add(amb);
@@ -76,7 +76,7 @@
     rim.position.set(-2, 3, -2);
     scene.add(rim);
 
-    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(DOG_W, DOG_H);
     renderer.setClearColor(0x000000, 0);
@@ -110,7 +110,7 @@
     box.getCenter(center);
 
     const maxDim = Math.max(size.x, size.y, size.z);
-    const scale = 0.82 / maxDim;
+    const scale = 0.42 / maxDim;
     dogModel.scale.setScalar(scale);
 
     box.setFromObject(dogModel);
@@ -132,7 +132,7 @@
     const idle = actions['Idle'] || actions['Walk'] || Object.values(actions)[0];
     if (idle) { idle.play(); currentAction = idle; }
 
-    const shadowGeo = new THREE.CircleGeometry(0.42, 32);
+    const shadowGeo = new THREE.CircleGeometry(0.3, 32);
     const shadowMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.22 });
     const shadow = new THREE.Mesh(shadowGeo, shadowMat);
     shadow.rotation.x = -Math.PI / 2;
