@@ -283,9 +283,27 @@
     const cx = x + BONE_W / 2;
     const cy = y + BONE_H / 2;
 
-    const bone = { handle, x, y };
+    const onAd = !!(preferAd && ad && x !== undefined);
+    const bone = { handle, x, y, onAd };
     handle.container.addEventListener('click', async () => {
       if (handle.container.classList.contains('eaten') || targetBone) return;
+      // Reklamın üzerindeyse reklam tıklamasını da tetikle.
+      if (bone.onAd) {
+        try {
+          const adEl = document.querySelector('.chat-ad');
+          if (adEl) {
+            const link = adEl.querySelector('a[href]');
+            if (link) {
+              link.click();
+            } else {
+              const r = adEl.getBoundingClientRect();
+              const elUnder = document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+                .find((el) => adEl.contains(el) && !handle.container.contains(el));
+              if (elUnder) elUnder.click();
+            }
+          }
+        } catch (e) {}
+      }
       handle.container.classList.add('eaten');
       targetBone = bone;
       await moveDogTo(cx, cy + 20, RUN_SPEED);
