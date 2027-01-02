@@ -748,8 +748,20 @@
     return chat;
   }
 
+  function timeContext() {
+    const d = new Date();
+    try {
+      const t = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      const local = d.toLocaleString('tr-TR', { dateStyle: 'full', timeStyle: 'short', timeZone: t || undefined });
+      const tr = d.toLocaleString('tr-TR', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Europe/Istanbul' });
+      return `Şu anki tarih ve saat (UTC): ${d.toISOString()}. Kullanıcının saati: ${local} (${t}). Türkiye saati (Europe/Istanbul): ${tr}. Saat, tarih, gün veya "bugün" ile ilgili sorularda bu bilgiyi kullan.`;
+    } catch (e) {
+      return `Şu anki tarih ve saat (UTC): ${d.toISOString()}.`;
+    }
+  }
+
   function buildApiMessages(chat) {
-    const out = [{ role: 'system', content: SYSTEM_PROMPT }];
+    const out = [{ role: 'system', content: SYSTEM_PROMPT + ' ' + timeContext() }];
     for (const m of chat.messages) {
       if (m.role === 'system') continue;
       if (m.error) continue;
