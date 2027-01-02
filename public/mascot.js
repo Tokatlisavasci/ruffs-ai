@@ -8,7 +8,7 @@
   const MAX_BONES = 1;
   const WANDER_SPEED = 38;
   const RUN_SPEED = 85;
-  const DOG_MODEL_URL = '/models/shiba.glb';
+  const DOG_MODEL_URL = '/models/labrador.glb';
   const BONE_MODEL_URL = '/models/bone.glb';
 
   const bones = [];
@@ -22,10 +22,9 @@
   let container, renderer, scene, camera, dogModel, dogPivot, THREE, GLTFLoader, mixer, currentAction;
   let actions = {};
   let currentName = '';
-  let behavior = null; // null | 'sitting' | 'standing' | 'sniff' | 'wag' | 'look' | 'jump'
+  let behavior = null; // null | 'sitting' | 'sniff' | 'jump' | 'happy' | 'bow' | 'wag' | 'beg' | 'alert'
   let behaviorTimer = 0;
   let idleDelay = 2.5;
-  let jumpT = 0;
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
@@ -117,20 +116,10 @@
     });
     mixer.addEventListener('finished', (e) => {
       if (e.action !== currentAction || moving) return;
-      if (behavior === 'sitting' && currentName === 'SitDown') {
-        playClip('SitIdle', 0.15);
-        return;
-      }
-      if (behavior === 'standing' && currentName === 'StandUp') {
+      if (behavior && behavior !== 'sitting') {
         behavior = null;
         idleDelay = 1.2 + Math.random() * 2.5;
-        playClip('Idle', 0.2);
-        return;
-      }
-      if ((behavior === 'sniff' || behavior === 'wag' || behavior === 'look') && currentName !== 'Idle') {
-        behavior = null;
-        idleDelay = 1.2 + Math.random() * 2.5;
-        playClip('Idle', 0.2);
+        playClip('Idle', 0.25);
       }
     });
     playClip(actions['Idle'] ? 'Idle' : Object.keys(actions)[0], 0);
@@ -165,48 +154,41 @@
   }
 
   function startBehavior() {
+    const oneShot = (name, kind, fade) => {
+      if (!actions[name]) return false;
+      behavior = kind;
+      playClip(name, fade === undefined ? 0.2 : fade, true);
+      return true;
+    };
     const r = Math.random();
-    if (actions['SitDown'] && actions['SitIdle'] && actions['StandUp'] && r < 0.34) {
-      behavior = 'sitting';
-      behaviorTimer = 3 + Math.random() * 4;
-      playClip('SitDown', 0.15, true);
-    } else if (actions['Sniff'] && r < 0.54) {
-      behavior = 'sniff';
-      playClip('Sniff', 0.15, true);
-    } else if (actions['TailWag'] && r < 0.72) {
-      behavior = 'wag';
-      playClip('TailWag', 0.12, true);
-    } else if (actions['LookAround'] && r < 0.86) {
-      behavior = 'look';
-      playClip('LookAround', 0.15, true);
-    } else {
-      behavior = 'jump';
-      jumpT = 0;
-    }
-    idleDelay = 0;
+    let ok = false;
+    if (r < 0.28) {
+      if (actions['Sit']) {
+        behavior = 'sitting';
+        behaviorTimer = 3 + Math.random() * 4;
+        playClip('Sit', 0.2, true);
+        ok = true;
+      }
+    } else if (r < 0.42) ok = oneShot('Sniff_Ground', 'sniff');
+    else if (r < 0.56) ok = oneShot('Jump', 'jump', 0.15);
+    else if (r < 0.68) ok = oneShot('Happy_Idle', 'happy');
+    else if (r < 0.78) ok = oneShot('Playful_Bow', 'bow');
+    else if (r < 0.86) ok = oneShot('Tail_Wag', 'wag', 0.15);
+    else if (r < 0.92) ok = oneShot('Beg', 'beg');
+    else ok = oneShot('Idle Alert', 'alert');
+    if (!ok) ok = oneShot('Tail_Wag', 'wag', 0.15);
+    if (!ok) ok = oneShot('Jump', 'jump', 0.15);
+    if (!ok) idleDelay = 1.5 + Math.random() * 2;
+    else idleDelay = 0;
   }
 
   function updateBehavior(dt) {
-    if (behavior === 'jump') {
-      jumpT += dt;
-      const hopDur = 0.32;
-      const total = hopDur * 2;
-      if (jumpT >= total) {
-        jumpT = 0;
-        behavior = null;
-        idleDelay = 1.2 + Math.random() * 2.5;
-        if (dogPivot) dogPivot.position.y = 0;
-        return;
-      }
-      const phase = (jumpT % hopDur) / hopDur;
-      if (dogPivot) dogPivot.position.y = Math.sin(Math.PI * phase) * 0.11;
-      return;
-    }
     if (behavior === 'sitting') {
       behaviorTimer -= dt;
-      if (behaviorTimer <= 0 && currentName === 'SitIdle') {
-        behavior = 'standing';
-        playClip('StandUp', 0.15, true);
+      if (behaviorTimer <= 0) {
+        behavior = null;
+        idleDelay = 1.2 + Math.random() * 2.5;
+        playClip('Idle', 0.25);
       }
     }
   }
@@ -229,8 +211,6 @@
       if (moving) {
         if (behavior) {
           behavior = null;
-          jumpT = 0;
-          if (dogPivot) dogPivot.position.y = 0;
         }
         playClip(targetBone ? 'Run' : 'Walk', 0.2);
       } else if (!behavior) {
@@ -411,9 +391,8 @@
       handle.container.classList.add('gone');
       setTimeout(() => removeBone(bone), 220);
       showYum(cx, cy);
-      behavior = 'jump';
-      jumpT = 0;
-      playClip('Idle', 0.15);
+      behavior = 'happy';
+      playClip(actions['Happy_Idle'] ? 'Happy_Idle' : 'Idle', 0.15, !!actions['Happy_Idle']);
       try { if (typeof window.ruffsAddBonePoint === 'function') window.ruffsAddBonePoint(); } catch (e) {}
     });
 
