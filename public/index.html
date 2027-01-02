@@ -11,7 +11,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ruffs AI</title>
   <meta name="description" content="Ruffs AI — AI chat assistant">
-  <link rel="stylesheet" href="/styles.css?v=17">
+  <link rel="stylesheet" href="/styles.css?v=18">
   <link rel="icon" type="image/png" href="/logo.png?v=2">
 </head>
 <body>
@@ -32,6 +32,13 @@
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <rect x="7" y="2.5" width="10" height="19" rx="2.5"/>
           <path d="M11 18.5h2"/>
+        </svg>
+      </button>
+
+      <button class="rail-icon" id="storeBtn" type="button" title="Mağaza" aria-label="Mağaza">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 8h14l-1.1 11.2a1.5 1.5 0 0 1-1.5 1.3H7.6a1.5 1.5 0 0 1-1.5-1.3L5 8z"/>
+          <path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>
         </svg>
       </button>
 
@@ -63,13 +70,6 @@
         <span class="bone-counter-icon" aria-hidden="true">🦴</span>
         <span id="boneCount">0</span>
       </div>
-      <button class="store-btn" id="storeBtn" type="button" title="Mağaza" aria-label="Mağaza">
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M5 8h14l-1.1 11.2a1.5 1.5 0 0 1-1.5 1.3H7.6a1.5 1.5 0 0 1-1.5-1.3L5 8z"/>
-          <path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>
-        </svg>
-        <span>Mağaza</span>
-      </button>
       <div class="center" id="center">
         <div class="brand">
           <img src="/logo.png?v=2" width="32" height="32" alt="">
@@ -125,15 +125,15 @@
         <label class="store-label" for="storeCountry">Ülke</label>
         <select id="storeCountry" class="store-select">
           <option value="TR">Türkiye</option>
-          <option value="US">United States</option>
-          <option value="GB">United Kingdom</option>
-          <option value="DE">Germany</option>
-          <option value="FR">France</option>
-          <option value="NL">Netherlands</option>
-          <option value="CA">Canada</option>
-          <option value="AU">Australia</option>
+          <option value="US">Amerika</option>
+          <option value="GLOBAL">Global</option>
         </select>
         <div class="store-grid">
+          <button class="store-card" type="button" data-product="robux50">
+            <span class="store-card-img"><img src="/store/robux50.jpg" alt="50 Robux" loading="lazy"></span>
+            <strong>50 Robux</strong>
+            <span class="store-card-sub">Tüm ülkeler</span>
+          </button>
           <button class="store-card" type="button" data-product="roblox">
             <span class="store-card-img"><img src="/store/roblox.png" alt="Roblox" loading="lazy"></span>
             <strong>Roblox Robux</strong>
