@@ -1107,9 +1107,23 @@
     el.loginModal.addEventListener('click', (e) => {
       if (e.target === el.loginModal) closeLogin();
     });
+    const storeModal = $('storeModal');
+    const openStore = () => (storeModal.hidden = false);
+    const closeStore = () => (storeModal.hidden = true);
+    $('storeBtn').addEventListener('click', openStore);
+    $('closeStore').addEventListener('click', closeStore);
+    $('okStore').addEventListener('click', closeStore);
+    storeModal.addEventListener('click', (e) => {
+      if (e.target === storeModal) closeStore();
+    });
+    storeModal.addEventListener('click', (e) => {
+      const card = e.target.closest('.store-card');
+      if (card) showToast(card.querySelector('strong').textContent + ' — yakında');
+    });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         closeLogin();
+        closeStore();
         closeDrawer();
       }
     });

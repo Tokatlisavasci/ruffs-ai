@@ -11,7 +11,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ruffs AI</title>
   <meta name="description" content="Ruffs AI — AI chat assistant">
-  <link rel="stylesheet" href="/styles.css?v=15">
+  <link rel="stylesheet" href="/styles.css?v=16">
   <link rel="icon" type="image/png" href="/logo.png?v=2">
 </head>
 <body>
@@ -63,6 +63,7 @@
         <span class="bone-counter-icon" aria-hidden="true">🦴</span>
         <span id="boneCount">0</span>
       </div>
+      <button class="store-btn" id="storeBtn" type="button">Mağaza</button>
       <div class="center" id="center">
         <div class="brand">
           <img src="/logo.png?v=2" width="32" height="32" alt="">
@@ -105,6 +106,51 @@
     </div>
   </template>
 
+  <!-- Mağaza penceresi -->
+  <div class="modal-backdrop" id="storeModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="storeTitle">
+      <div class="modal-head">
+        <h2 id="storeTitle">Mağaza</h2>
+        <button class="icon-close" id="closeStore" title="Close">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <label class="store-label" for="storeCountry">Ülke</label>
+        <select id="storeCountry" class="store-select">
+          <option value="TR">Türkiye</option>
+          <option value="US">United States</option>
+          <option value="GB">United Kingdom</option>
+          <option value="DE">Germany</option>
+          <option value="FR">France</option>
+          <option value="NL">Netherlands</option>
+          <option value="CA">Canada</option>
+          <option value="AU">Australia</option>
+        </select>
+        <div class="store-grid">
+          <button class="store-card" type="button" data-product="roblox">
+            <span class="store-card-icon" aria-hidden="true">🎮</span>
+            <strong>Roblox Robux</strong>
+            <span class="store-card-sub">Dijital kod</span>
+          </button>
+          <button class="store-card" type="button" data-product="play">
+            <span class="store-card-icon" aria-hidden="true">▶️</span>
+            <strong>Google Play Hediye Kartı</strong>
+            <span class="store-card-sub">Dijital kod</span>
+          </button>
+          <button class="store-card" type="button" data-product="amazon">
+            <span class="store-card-icon" aria-hidden="true">🛍️</span>
+            <strong>Amazon Hediye Kartı</strong>
+            <span class="store-card-sub">Dijital kod</span>
+          </button>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn primary" id="okStore">Kapat</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Log in penceresi -->
   <div class="modal-backdrop" id="loginModal" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
@@ -136,6 +182,6 @@
   <div class="toast" id="toast" hidden></div>
   <script src="/promo.js?v=1"></script>
   <script src="/mascot.js?v=23"></script>
-  <script src="/app.js?v=17"></script>
+  <script src="/app.js?v=18"></script>
 </body>
 </html>
