@@ -1110,6 +1110,31 @@
     const storeModal = $('storeModal');
     const storeGrid = $('storeGrid');
     const storeDetail = $('storeDetail');
+    const storeCountry = $('storeCountry');
+    const detailImg = $('detailImg');
+    const detailTitle = $('detailTitle');
+    const detailSub = $('detailSub');
+    const buyBtn = storeDetail.querySelector('.store-buy');
+    const playAmount = { TR: '25 TL', US: '5 Dolar', GLOBAL: '25 TL' };
+    let detailProduct = 'roblox';
+    const renderStoreDetail = (product) => {
+      detailProduct = product;
+      if (product === 'play') {
+        const country = storeCountry.value;
+        detailImg.src = '/store/googleplay.jpg';
+        detailImg.alt = 'Google Play';
+        const title = playAmount[country] + ' Google Play Hediye Kartı';
+        detailTitle.textContent = title;
+        detailSub.textContent = country === 'US' ? 'Amerika' : country === 'TR' ? 'Türkiye' : 'Global';
+        buyBtn.dataset.product = 'play';
+        return;
+      }
+      detailImg.src = '/store/robux50.jpg';
+      detailImg.alt = '50 Robux';
+      detailTitle.textContent = '50 Robux';
+      detailSub.textContent = 'Tüm ülkeler';
+      buyBtn.dataset.product = 'roblox';
+    };
     const showStoreGrid = () => {
       storeGrid.hidden = false;
       storeDetail.hidden = true;
@@ -1123,18 +1148,22 @@
     $('closeStore').addEventListener('click', closeStore);
     $('okStore').addEventListener('click', closeStore);
     $('storeBack').addEventListener('click', showStoreGrid);
+    storeCountry.addEventListener('change', () => {
+      if (!storeDetail.hidden) renderStoreDetail(detailProduct);
+    });
     storeModal.addEventListener('click', (e) => {
       if (e.target === storeModal) closeStore();
     });
     storeModal.addEventListener('click', (e) => {
       const buy = e.target.closest('.store-buy');
       if (buy) {
-        showToast('50 Robux — yakında');
+        showToast(detailTitle.textContent + ' — yakında');
         return;
       }
       const card = e.target.closest('.store-card');
       if (!card) return;
-      if (card.dataset.product === 'roblox') {
+      if (card.dataset.product === 'roblox' || card.dataset.product === 'play') {
+        renderStoreDetail(card.dataset.product);
         storeGrid.hidden = true;
         storeDetail.hidden = false;
         return;
