@@ -305,6 +305,17 @@ button { cursor: pointer; }
 .store-detail-card .store-card-img { max-width: 260px; }
 .store-detail-card strong { font-size: 18px; margin-top: 8px; }
 .store-buy { margin-top: 12px; }
+.store-amounts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+.store-amount {
+  background: #2e2f31;
+  border: 1px solid #3a3b3e;
+  border-radius: 10px;
+  padding: 6px 14px;
+  font-size: 13px;
+  color: var(--text);
+}
+.store-amount:hover { background: #353638; }
+.store-amount.active { background: #fff; color: #111; border-color: #fff; font-weight: 600; }
 .store-card-icon { font-size: 20px; line-height: 1.2; }
 .store-card-sub { font-size: 12px; color: var(--muted); }
 .rail-user img.rail-avatar {

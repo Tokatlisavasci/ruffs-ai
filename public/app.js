@@ -1115,20 +1115,30 @@
     const detailTitle = $('detailTitle');
     const detailSub = $('detailSub');
     const buyBtn = storeDetail.querySelector('.store-buy');
-    const playAmount = { TR: '25 TL', US: '5 Dolar', GLOBAL: '25 TL' };
+    const detailAmounts = $('detailAmounts');
+    const playAmounts = { TR: ['25 TL', '50 TL'], US: ['5 Dolar', '10 Dolar'], GLOBAL: ['25 TL', '50 TL'] };
     let detailProduct = 'roblox';
+    let detailAmount = '';
     const renderStoreDetail = (product) => {
       detailProduct = product;
       if (product === 'play') {
         const country = storeCountry.value;
+        const amounts = playAmounts[country] || playAmounts.TR;
+        if (!amounts.includes(detailAmount)) detailAmount = amounts[0];
         detailImg.src = '/store/googleplay.jpg';
         detailImg.alt = 'Google Play';
-        const title = playAmount[country] + ' Google Play Hediye Kartı';
-        detailTitle.textContent = title;
+        detailTitle.textContent = detailAmount + ' Google Play Hediye Kartı';
         detailSub.textContent = country === 'US' ? 'Amerika' : country === 'TR' ? 'Türkiye' : 'Global';
+        detailAmounts.hidden = false;
+        detailAmounts.innerHTML = amounts
+          .map((a) => `<button class="store-amount${a === detailAmount ? ' active' : ''}" type="button" data-amount="${a}">${a}</button>`)
+          .join('');
         buyBtn.dataset.product = 'play';
         return;
       }
+      detailAmount = '';
+      detailAmounts.hidden = true;
+      detailAmounts.innerHTML = '';
       detailImg.src = '/store/robux50.jpg';
       detailImg.alt = '50 Robux';
       detailTitle.textContent = '50 Robux';
@@ -1155,6 +1165,12 @@
       if (e.target === storeModal) closeStore();
     });
     storeModal.addEventListener('click', (e) => {
+      const amount = e.target.closest('.store-amount');
+      if (amount) {
+        detailAmount = amount.dataset.amount;
+        renderStoreDetail(detailProduct);
+        return;
+      }
       const buy = e.target.closest('.store-buy');
       if (buy) {
         showToast(detailTitle.textContent + ' — yakında');
