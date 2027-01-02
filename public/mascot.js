@@ -261,7 +261,7 @@
     let preferAd;
     if (forceOnAd) preferAd = true;
     else if (forceRandom) preferAd = false;
-    else preferAd = (boneMode % 2) === 1;
+    else preferAd = (boneMode % 4) === 3; // 3 random, then 1 on ad
 
     let x, y;
     const ad = document.querySelector('.chat-ad');
