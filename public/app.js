@@ -1116,36 +1116,55 @@
     const detailSub = $('detailSub');
     const buyBtn = storeDetail.querySelector('.store-buy');
     const detailAmounts = $('detailAmounts');
-    const playAmounts = { TR: ['25 TL', '50 TL'], US: ['5 Dolar', '10 Dolar'], GLOBAL: ['25 TL', '50 TL'] };
+    const countryName = { TR: 'Türkiye', US: 'Amerika', GLOBAL: 'Global' };
+    const storeProducts = {
+      roblox: { img: '/store/robux50.jpg', alt: '50 Robux', title: '50 Robux', sub: 'Tüm ülkeler' },
+      play: {
+        img: '/store/googleplay.jpg',
+        alt: 'Google Play',
+        name: 'Google Play Hediye Kartı',
+        amounts: { TR: ['25 TL', '50 TL'], US: ['5 Dolar', '10 Dolar'] },
+      },
+      amazon: {
+        img: '/store/amazon.jpg',
+        alt: 'Amazon',
+        name: 'Amazon Hediye Kartı',
+        amounts: { TR: ['50 TL', '100 TL'], US: ['5 Dolar', '10 Dolar'] },
+      },
+    };
     let detailProduct = 'roblox';
     let detailAmount = '';
     const renderStoreDetail = (product) => {
       detailProduct = product;
-      if (product === 'play') {
-        const country = storeCountry.value;
-        const amounts = playAmounts[country] || playAmounts.TR;
+      const p = storeProducts[product] || storeProducts.roblox;
+      const country = storeCountry.value;
+      const amounts = p.amounts && (p.amounts[country] || p.amounts.TR);
+      detailImg.src = p.img;
+      detailImg.alt = p.alt;
+      detailSub.textContent = p.sub || countryName[country] || 'Global';
+      buyBtn.dataset.product = product;
+      if (amounts) {
         if (!amounts.includes(detailAmount)) detailAmount = amounts[0];
-        detailImg.src = '/store/googleplay.jpg';
-        detailImg.alt = 'Google Play';
-        detailTitle.textContent = detailAmount + ' Google Play Hediye Kartı';
-        detailSub.textContent = country === 'US' ? 'Amerika' : country === 'TR' ? 'Türkiye' : 'Global';
+        detailTitle.textContent = detailAmount + ' ' + p.name;
         detailAmounts.hidden = false;
         detailAmounts.innerHTML = amounts
           .map((a) => `<button class="store-amount${a === detailAmount ? ' active' : ''}" type="button" data-amount="${a}">${a}</button>`)
           .join('');
-        buyBtn.dataset.product = 'play';
-        return;
+      } else {
+        detailAmount = '';
+        detailTitle.textContent = p.title;
+        detailAmounts.hidden = true;
+        detailAmounts.innerHTML = '';
       }
-      detailAmount = '';
-      detailAmounts.hidden = true;
-      detailAmounts.innerHTML = '';
-      detailImg.src = '/store/robux50.jpg';
-      detailImg.alt = '50 Robux';
-      detailTitle.textContent = '50 Robux';
-      detailSub.textContent = 'Tüm ülkeler';
-      buyBtn.dataset.product = 'roblox';
+    };
+    const updateStoreCards = () => {
+      const global = storeCountry.value === 'GLOBAL';
+      storeGrid.querySelectorAll('.store-card').forEach((c) => {
+        c.hidden = global && c.dataset.product !== 'roblox';
+      });
     };
     const showStoreGrid = () => {
+      updateStoreCards();
       storeGrid.hidden = false;
       storeDetail.hidden = true;
     };
@@ -1159,7 +1178,11 @@
     $('okStore').addEventListener('click', closeStore);
     $('storeBack').addEventListener('click', showStoreGrid);
     storeCountry.addEventListener('change', () => {
-      if (!storeDetail.hidden) renderStoreDetail(detailProduct);
+      updateStoreCards();
+      if (storeDetail.hidden) return;
+      const p = storeProducts[detailProduct];
+      if (p && p.amounts && storeCountry.value === 'GLOBAL') showStoreGrid();
+      else renderStoreDetail(detailProduct);
     });
     storeModal.addEventListener('click', (e) => {
       if (e.target === storeModal) closeStore();
@@ -1178,13 +1201,9 @@
       }
       const card = e.target.closest('.store-card');
       if (!card) return;
-      if (card.dataset.product === 'roblox' || card.dataset.product === 'play') {
-        renderStoreDetail(card.dataset.product);
-        storeGrid.hidden = true;
-        storeDetail.hidden = false;
-        return;
-      }
-      showToast(card.querySelector('strong').textContent + ' — yakında');
+      renderStoreDetail(card.dataset.product);
+      storeGrid.hidden = true;
+      storeDetail.hidden = false;
     });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
