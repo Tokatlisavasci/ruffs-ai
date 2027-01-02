@@ -1108,17 +1108,38 @@
       if (e.target === el.loginModal) closeLogin();
     });
     const storeModal = $('storeModal');
-    const openStore = () => (storeModal.hidden = false);
+    const storeGrid = $('storeGrid');
+    const storeDetail = $('storeDetail');
+    const showStoreGrid = () => {
+      storeGrid.hidden = false;
+      storeDetail.hidden = true;
+    };
+    const openStore = () => {
+      showStoreGrid();
+      storeModal.hidden = false;
+    };
     const closeStore = () => (storeModal.hidden = true);
     $('storeBtn').addEventListener('click', openStore);
     $('closeStore').addEventListener('click', closeStore);
     $('okStore').addEventListener('click', closeStore);
+    $('storeBack').addEventListener('click', showStoreGrid);
     storeModal.addEventListener('click', (e) => {
       if (e.target === storeModal) closeStore();
     });
     storeModal.addEventListener('click', (e) => {
+      const buy = e.target.closest('.store-buy');
+      if (buy) {
+        showToast('50 Robux — yakında');
+        return;
+      }
       const card = e.target.closest('.store-card');
-      if (card) showToast(card.querySelector('strong').textContent + ' — yakında');
+      if (!card) return;
+      if (card.dataset.product === 'roblox') {
+        storeGrid.hidden = true;
+        storeDetail.hidden = false;
+        return;
+      }
+      showToast(card.querySelector('strong').textContent + ' — yakında');
     });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
