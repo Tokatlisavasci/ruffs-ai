@@ -1,8 +1,8 @@
 (async () => {
   'use strict';
 
-  const DOG_W = 120;
-  const DOG_H = 120;
+  const DOG_W = 170;
+  const DOG_H = 170;
   const BONE_W = 72;
   const BONE_H = 72;
   const MAX_BONES = 1;
@@ -94,7 +94,7 @@
     box.getSize(size);
     box.getCenter(center);
     const maxDim = Math.max(size.x, size.y, size.z);
-    const scale = 0.42 / maxDim;
+    const scale = 0.60 / maxDim;
     dogModel.scale.setScalar(scale);
     const box2 = new T.Box3().setFromObject(dogModel);
     const center2 = new T.Vector3();
