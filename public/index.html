@@ -11,7 +11,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ruffs AI</title>
   <meta name="description" content="Ruffs AI — AI chat assistant">
-  <link rel="stylesheet" href="/styles.css?v=16">
+  <link rel="stylesheet" href="/styles.css?v=17">
   <link rel="icon" type="image/png" href="/logo.png?v=2">
 </head>
 <body>
@@ -63,7 +63,13 @@
         <span class="bone-counter-icon" aria-hidden="true">🦴</span>
         <span id="boneCount">0</span>
       </div>
-      <button class="store-btn" id="storeBtn" type="button">Mağaza</button>
+      <button class="store-btn" id="storeBtn" type="button" title="Mağaza" aria-label="Mağaza">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 8h14l-1.1 11.2a1.5 1.5 0 0 1-1.5 1.3H7.6a1.5 1.5 0 0 1-1.5-1.3L5 8z"/>
+          <path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>
+        </svg>
+        <span>Mağaza</span>
+      </button>
       <div class="center" id="center">
         <div class="brand">
           <img src="/logo.png?v=2" width="32" height="32" alt="">
@@ -108,7 +114,7 @@
 
   <!-- Mağaza penceresi -->
   <div class="modal-backdrop" id="storeModal" hidden>
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="storeTitle">
+    <div class="modal store-modal" role="dialog" aria-modal="true" aria-labelledby="storeTitle">
       <div class="modal-head">
         <h2 id="storeTitle">Mağaza</h2>
         <button class="icon-close" id="closeStore" title="Close">
@@ -129,17 +135,17 @@
         </select>
         <div class="store-grid">
           <button class="store-card" type="button" data-product="roblox">
-            <span class="store-card-icon" aria-hidden="true">🎮</span>
+            <span class="store-card-img"><img src="/store/roblox.png" alt="Roblox" loading="lazy"></span>
             <strong>Roblox Robux</strong>
             <span class="store-card-sub">Dijital kod</span>
           </button>
           <button class="store-card" type="button" data-product="play">
-            <span class="store-card-icon" aria-hidden="true">▶️</span>
+            <span class="store-card-img"><img src="/store/googleplay.jpg" alt="Google Play" loading="lazy"></span>
             <strong>Google Play Hediye Kartı</strong>
             <span class="store-card-sub">Dijital kod</span>
           </button>
           <button class="store-card" type="button" data-product="amazon">
-            <span class="store-card-icon" aria-hidden="true">🛍️</span>
+            <span class="store-card-img"><img src="/store/amazon.jpg" alt="Amazon" loading="lazy"></span>
             <strong>Amazon Hediye Kartı</strong>
             <span class="store-card-sub">Dijital kod</span>
           </button>
