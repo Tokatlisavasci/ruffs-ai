@@ -49,19 +49,45 @@ if ($apiKey === '') {
 }
 
 // ---------- Web aramasi araci (DuckDuckGo Lite, ucretsiz) ----------
-$WEB_TOOL_NOTE = 'Internet aramasi aracin var: web_search. Guncel veya senin bilmedigin bilgi gerektiginde (haber, hava durumu, fiyat, mac sonucu, guncel olaylar, yeni cikan seyler) bu araci cagir. Genel bilgi sorularinda araci cagirma. Arama sonuclarini kullanarak kisa ve net cevap ver; kaynaklardaki bilgi yoksa uydurma. Kullaniciya arama yaptigini uzun uzun anlatma.';
-$WEB_TOOLS = [[
-    'type' => 'function',
-    'function' => [
-        'name' => 'web_search',
-        'description' => 'Internette guncel bilgi arar: haberler, hava durumu, fiyatlar, mac sonuclari, yeni cikan seyler ve diger guncel konular.',
-        'parameters' => [
-            'type' => 'object',
-            'properties' => ['query' => ['type' => 'string', 'description' => 'Arama sorgusu']],
-            'required' => ['query'],
+$WEB_TOOL_NOTE = 'Internet araclarin var: web_search (internette arama), weather (bir sehir icin anlik hava durumu ve 3 gunluk tahmin), read_page (bir web sayfasinin metnini okuma). Guncel veya senin bilmedigin bilgi gerektiginde (haber, hava durumu, fiyat, mac sonucu, guncel olaylar, yeni cikan seyler) araclari cagir. Hava durumu sorusunda weather aracini kullan. Arama sonucu yeterli degilse read_page ile sonuc sayfasini oku. Genel bilgi sorularinda arac cagirma. Sonuclari kullanarak kisa ve net cevap ver; kaynaklardaki bilgi yoksa uydurma. Kullaniciya arac kullandigini uzun uzun anlatma.';
+$WEB_TOOLS = [
+    [
+        'type' => 'function',
+        'function' => [
+            'name' => 'web_search',
+            'description' => 'Internette guncel bilgi arar: haberler, hava durumu, fiyatlar, mac sonuclari, yeni cikan seyler ve diger guncel konular.',
+            'parameters' => [
+                'type' => 'object',
+                'properties' => ['query' => ['type' => 'string', 'description' => 'Arama sorgusu']],
+                'required' => ['query'],
+            ],
         ],
     ],
-]];
+    [
+        'type' => 'function',
+        'function' => [
+            'name' => 'weather',
+            'description' => 'Bir sehir icin anlik hava durumunu (sicaklik, hissedilen, nem, ruzgar, durum) ve 3 gunluk tahmini verir.',
+            'parameters' => [
+                'type' => 'object',
+                'properties' => ['city' => ['type' => 'string', 'description' => 'Sehir adi, ornek: Istanbul']],
+                'required' => ['city'],
+            ],
+        ],
+    ],
+    [
+        'type' => 'function',
+        'function' => [
+            'name' => 'read_page',
+            'description' => 'Bir web sayfasinin metnini okur. Arama sonucundaki bir adresin ayrintisini okumak icin kullan.',
+            'parameters' => [
+                'type' => 'object',
+                'properties' => ['url' => ['type' => 'string', 'description' => 'Okunacak tam adres (http veya https ile)']],
+                'required' => ['url'],
+            ],
+        ],
+    ],
+];
 
 function ruffs_decode_entities($s) {
     return html_entity_decode((string) $s, ENT_QUOTES | ENT_HTML5, 'UTF-8');
@@ -123,6 +149,113 @@ function ruffs_web_search($query) {
     return ['query' => $q, 'results' => $results];
 }
 
+function ruffs_http_get($url, $timeout = 12) {
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_TIMEOUT        => $timeout,
+        CURLOPT_CONNECTTIMEOUT => 8,
+        CURLOPT_HTTPHEADER     => [
+            'User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
+            'Accept-Language: tr-TR,tr;q=0.9,en;q=0.8',
+        ],
+    ]);
+    $body = curl_exec($ch);
+    $err = curl_error($ch);
+    curl_close($ch);
+    if ($body === false) {
+        return [null, $err];
+    }
+    return [$body, ''];
+}
+
+function ruffs_weather_desc($code) {
+    $map = [
+        0 => 'Acik', 1 => 'Az bulutlu', 2 => 'Parcali bulutlu', 3 => 'Kapali', 45 => 'Sisli', 48 => 'Sisli',
+        51 => 'Cisenti', 53 => 'Cisenti', 55 => 'Cisenti', 56 => 'Dondurucu cisenti', 57 => 'Dondurucu cisenti',
+        61 => 'Yagmurlu', 63 => 'Yagmurlu', 65 => 'Siddetli yagmurlu', 66 => 'Dondurucu yagmur', 67 => 'Dondurucu yagmur',
+        71 => 'Karli', 73 => 'Karli', 75 => 'Yogun karli', 77 => 'Kar taneleri',
+        80 => 'Saganak', 81 => 'Saganak', 82 => 'Siddetli saganak', 85 => 'Kar saganagi', 86 => 'Kar saganagi',
+        95 => 'Gok gurultulu firtina', 96 => 'Dolulu firtina', 99 => 'Dolulu firtina',
+    ];
+    return $map[(int) $code] ?? 'Bilinmiyor';
+}
+
+function ruffs_weather($city) {
+    $name = trim(substr((string) $city, 0, 80));
+    if ($name === '') {
+        return ['error' => 'Sehir adi bos.'];
+    }
+    [$body, $err] = ruffs_http_get('https://geocoding-api.open-meteo.com/v1/search?name=' . rawurlencode($name) . '&count=1&language=tr&format=json', 10);
+    if ($body === null) {
+        return ['error' => 'Hava durumu alinamadi: ' . $err];
+    }
+    $geo = json_decode($body, true);
+    $place = $geo['results'][0] ?? null;
+    if (!$place) {
+        return ['error' => 'Sehir bulunamadi: ' . $name];
+    }
+    $furl = 'https://api.open-meteo.com/v1/forecast?latitude=' . $place['latitude']
+        . '&longitude=' . $place['longitude']
+        . '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m'
+        . '&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=3&timezone=auto';
+    [$fbody, $ferr] = ruffs_http_get($furl, 10);
+    if ($fbody === null) {
+        return ['error' => 'Hava durumu alinamadi: ' . $ferr];
+    }
+    $fj = json_decode($fbody, true);
+    $cur = is_array($fj['current'] ?? null) ? $fj['current'] : [];
+    $d = is_array($fj['daily'] ?? null) ? $fj['daily'] : [];
+    $daily = [];
+    $times = $d['time'] ?? [];
+    foreach ($times as $i => $t) {
+        $daily[] = [
+            'date'      => $t,
+            'min'       => ($d['temperature_2m_min'][$i] ?? '') . ' C',
+            'max'       => ($d['temperature_2m_max'][$i] ?? '') . ' C',
+            'condition' => ruffs_weather_desc($d['weather_code'][$i] ?? -1),
+        ];
+    }
+    return [
+        'city'    => $place['name'] ?? $name,
+        'country' => $place['country'] ?? '',
+        'current' => [
+            'time'        => $cur['time'] ?? '',
+            'temperature' => ($cur['temperature_2m'] ?? '') . ' C',
+            'feels_like'  => ($cur['apparent_temperature'] ?? '') . ' C',
+            'humidity'    => ($cur['relative_humidity_2m'] ?? '') . '%',
+            'wind'        => ($cur['wind_speed_10m'] ?? '') . ' km/sa',
+            'condition'   => ruffs_weather_desc($cur['weather_code'] ?? -1),
+        ],
+        'daily'   => $daily,
+    ];
+}
+
+function ruffs_read_page($url) {
+    $u = trim((string) $url);
+    if (!preg_match('#^https?://#i', $u)) {
+        return ['error' => 'Gecersiz adres. Adres http veya https ile baslamali.'];
+    }
+    [$body, $err] = ruffs_http_get($u, 12);
+    if ($body === null) {
+        return ['url' => $u, 'error' => 'Sayfa okunamadi: ' . $err];
+    }
+    $html = preg_replace('#<script[\s\S]*?</script>#i', ' ', $body);
+    $html = preg_replace('#<style[\s\S]*?</style>#i', ' ', $html);
+    $html = preg_replace('#<noscript[\s\S]*?</noscript>#i', ' ', $html);
+    $text = ruffs_strip_tags($html);
+    if (function_exists('mb_substr')) {
+        $text = mb_substr($text, 0, 6000, 'UTF-8');
+    } else {
+        $text = substr($text, 0, 6000);
+    }
+    if ($text === '') {
+        return ['url' => $u, 'error' => 'Sayfada metin bulunamadi.'];
+    }
+    return ['url' => $u, 'text' => $text];
+}
+
 // Arac talimatini sistem mesajina ekle.
 $noteAdded = false;
 foreach ($messages as &$m) {
@@ -139,7 +272,7 @@ if (!$noteAdded) {
 
 $status = 0;
 $headersSent = false;
-$MAX_ROUNDS = 3; // ilk iki turda arama araci acik, son tur cevap icin
+$MAX_ROUNDS = 4; // ilk uc turda araclar acik, son tur cevap icin
 
 for ($round = 0; $round < $MAX_ROUNDS; $round++) {
     $useTools = ($round < $MAX_ROUNDS - 1);
@@ -278,9 +411,18 @@ for ($round = 0; $round < $MAX_ROUNDS; $round++) {
         foreach ($toolCalls as $tc) {
             $args = json_decode($tc['function']['arguments'] ?? '', true);
             $query = (is_array($args) && isset($args['query'])) ? (string) $args['query'] : '';
-            $result = ($tc['function']['name'] === 'web_search')
-                ? ruffs_web_search($query)
-                : ['error' => 'Bilinmeyen arac.'];
+            $city = (is_array($args) && isset($args['city'])) ? (string) $args['city'] : '';
+            $pageUrl = (is_array($args) && isset($args['url'])) ? (string) $args['url'] : '';
+            $toolName = $tc['function']['name'] ?? '';
+            if ($toolName === 'web_search') {
+                $result = ruffs_web_search($query);
+            } elseif ($toolName === 'weather') {
+                $result = ruffs_weather($city);
+            } elseif ($toolName === 'read_page') {
+                $result = ruffs_read_page($pageUrl);
+            } else {
+                $result = ['error' => 'Bilinmeyen arac.'];
+            }
             $messages[] = [
                 'role'         => 'tool',
                 'tool_call_id' => $tc['id'],

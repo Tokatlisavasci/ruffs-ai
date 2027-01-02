@@ -107,9 +107,33 @@ const WEB_TOOLS = [
       },
     },
   },
+  {
+    type: 'function',
+    function: {
+      name: 'weather',
+      description: 'Bir sehir icin anlik hava durumunu (sicaklik, hissedilen, nem, ruzgar, durum) ve 3 gunluk tahmini verir.',
+      parameters: {
+        type: 'object',
+        properties: { city: { type: 'string', description: 'Sehir adi, ornek: Istanbul' } },
+        required: ['city'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'read_page',
+      description: 'Bir web sayfasinin metnini okur. Arama sonucundaki bir adresin ayrintisini okumak icin kullan.',
+      parameters: {
+        type: 'object',
+        properties: { url: { type: 'string', description: 'Okunacak tam adres (http veya https ile)' } },
+        required: ['url'],
+      },
+    },
+  },
 ];
 const WEB_INSTRUCTION =
-  'Internet aramasi aracin var: web_search. Guncel veya senin bilmedigin bilgi gerektiginde (haber, hava durumu, fiyat, mac sonucu, guncel olaylar, yeni cikan seyler) bu araci cagir. Genel bilgi sorularinda araci cagirma. Arama sonuclarini kullanarak kisa ve net cevap ver; kaynaklardaki bilgi yoksa uydurma. Kullaniciya arama yaptigini uzun uzun anlatma.';
+  'Internet araclarin var: web_search (internette arama), weather (bir sehir icin anlik hava durumu ve 3 gunluk tahmin), read_page (bir web sayfasinin metnini okuma). Guncel veya senin bilmedigin bilgi gerektiginde (haber, hava durumu, fiyat, mac sonucu, guncel olaylar, yeni cikan seyler) araclari cagir. Hava durumu sorusunda weather aracini kullan. Arama sonucu yeterli degilse read_page ile sonuc sayfasini oku. Genel bilgi sorularinda arac cagirma. Sonuclari kullanarak kisa ve net cevap ver; kaynaklardaki bilgi yoksa uydurma. Kullaniciya arac kullandigini uzun uzun anlatma.';
 
 function withToolInstruction(messages) {
   const out = messages.map((m) => ({ ...m }));
@@ -160,6 +184,93 @@ async function webSearch(query, signal) {
     return { query: q, results };
   } catch (e) {
     return { query: q, error: 'Arama yapilamadi: ' + e.message };
+  }
+}
+
+const WEATHER_CODES = {
+  0: 'Acik', 1: 'Az bulutlu', 2: 'Parcali bulutlu', 3: 'Kapali', 45: 'Sisli', 48: 'Sisli',
+  51: 'Cisenti', 53: 'Cisenti', 55: 'Cisenti', 56: 'Dondurucu cisenti', 57: 'Dondurucu cisenti',
+  61: 'Yagmurlu', 63: 'Yagmurlu', 65: 'Siddetli yagmurlu', 66: 'Dondurucu yagmur', 67: 'Dondurucu yagmur',
+  71: 'Karli', 73: 'Karli', 75: 'Yogun karli', 77: 'Kar taneleri',
+  80: 'Saganak', 81: 'Saganak', 82: 'Siddetli saganak', 85: 'Kar saganagi', 86: 'Kar saganagi',
+  95: 'Gok gurultulu firtina', 96: 'Dolulu firtina', 99: 'Dolulu firtina',
+};
+const weatherDesc = (c) => WEATHER_CODES[c] || 'Bilinmiyor';
+
+async function getWeather(city, signal) {
+  const name = String(city || '').trim().slice(0, 80);
+  if (!name) return { error: 'Sehir adi bos.' };
+  try {
+    const geoUrl =
+      'https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(name) + '&count=1&language=tr&format=json';
+    const gr = await fetch(geoUrl, {
+      headers: { 'User-Agent': SEARCH_UA },
+      signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]),
+    });
+    const gj = await gr.json();
+    const place = gj?.results?.[0];
+    if (!place) return { error: 'Sehir bulunamadi: ' + name };
+    const fUrl =
+      'https://api.open-meteo.com/v1/forecast?latitude=' + place.latitude +
+      '&longitude=' + place.longitude +
+      '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m' +
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=3&timezone=auto';
+    const fr = await fetch(fUrl, {
+      headers: { 'User-Agent': SEARCH_UA },
+      signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]),
+    });
+    const fj = await fr.json();
+    const cur = fj.current || {};
+    const d = fj.daily || {};
+    return {
+      city: place.name,
+      country: place.country || '',
+      current: {
+        time: cur.time,
+        temperature: cur.temperature_2m + ' C',
+        feels_like: cur.apparent_temperature + ' C',
+        humidity: cur.relative_humidity_2m + '%',
+        wind: cur.wind_speed_10m + ' km/sa',
+        condition: weatherDesc(cur.weather_code),
+      },
+      daily: (d.time || []).map((t, i) => ({
+        date: t,
+        min: d.temperature_2m_min?.[i] + ' C',
+        max: d.temperature_2m_max?.[i] + ' C',
+        condition: weatherDesc(d.weather_code?.[i]),
+      })),
+    };
+  } catch (e) {
+    return { error: 'Hava durumu alinamadi: ' + e.message };
+  }
+}
+
+async function readPage(url, signal) {
+  let u = String(url || '').trim();
+  if (!/^https?:\/\//i.test(u)) return { error: 'Gecersiz adres. Adres http veya https ile baslamali.' };
+  try {
+    const r = await fetch(u, {
+      redirect: 'follow',
+      headers: {
+        'User-Agent': SEARCH_UA,
+        'Accept-Language': 'tr-TR,tr;q=0.9,en;q=0.8',
+        Accept: 'text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.5',
+      },
+      signal: AbortSignal.any([signal, AbortSignal.timeout(12000)]),
+    });
+    if (!r.ok) return { url: u, error: 'Sayfa acilamadi (' + r.status + ').' };
+    const ct = r.headers.get('content-type') || '';
+    if (ct && !/text\/|json|xml/i.test(ct)) return { url: u, error: 'Bu sayfa metin degil: ' + ct };
+    let html = await r.text();
+    html = html
+      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<noscript[\s\S]*?<\/noscript>/gi, ' ');
+    const text = stripTags(html).slice(0, 6000);
+    if (!text) return { url: u, error: 'Sayfada metin bulunamadi.' };
+    return { url: u, text };
+  } catch (e) {
+    return { url: u, error: 'Sayfa okunamadi: ' + e.message };
   }
 }
 
@@ -290,7 +401,7 @@ async function handleChat(req, res) {
   };
 
   const chatMessages = withToolInstruction(messages);
-  const MAX_ROUNDS = 3; // ilk iki turda arama araci acik, son tur cevap icin
+  const MAX_ROUNDS = 4; // ilk uc turda araclar acik, son tur cevap icin
   try {
     for (let round = 0; round < MAX_ROUNDS; round++) {
       const useTools = round < MAX_ROUNDS - 1;
@@ -306,6 +417,10 @@ async function handleChat(req, res) {
           let result;
           if (tc.function.name === 'web_search') {
             result = await webSearch(args.query, controller.signal);
+          } else if (tc.function.name === 'weather') {
+            result = await getWeather(args.city, controller.signal);
+          } else if (tc.function.name === 'read_page') {
+            result = await readPage(args.url, controller.signal);
           } else {
             result = { error: 'Bilinmeyen araç.' };
           }
